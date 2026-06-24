@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>ProfiCredit · Клиентска зона — прототип</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pc-red:#d51426;
+    --pc-red-dark:#b01020;
+    --tint:#fdf2f3;
+    --green:#16a34a;
+    --bg:#ffffff;
+    --gray50:#f9fafb;
+    --gray100:#f3f4f6;
+    --gray200:#e5e7eb;
+    --gray300:#d1d5db;
+    --gray400:#9ca3af;
+    --gray500:#6b7280;
+    --gray700:#374151;
+    --gray800:#1f2937;
+    --gray900:#111827;
+    --radius-xl:12px;
+    --radius-lg:8px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Lato',Arial,Helvetica,sans-serif;
+    font-size:14px;
+    color:var(--gray900);
+    background:#eef0f3;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---------- Toolbar (извън телефона) ---------- */
+  .toolbar{
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    padding:14px 20px;background:#1b1d22;color:#fff;
+    position:sticky;top:0;z-index:50;
+  }
+  .toolbar .t-title{font-weight:900;letter-spacing:.02em}
+  .toolbar .t-sub{color:#a9adb6;font-size:12px}
+  .toolbar .spacer{flex:1}
+  .toolbar select{
+    font-family:inherit;font-size:13px;padding:7px 10px;border-radius:8px;
+    border:1px solid #3a3d44;background:#26282e;color:#fff;cursor:pointer;
+  }
+  .toolbar button{
+    font-family:inherit;font-size:13px;font-weight:700;padding:7px 12px;border-radius:8px;
+    border:1px solid #3a3d44;background:#26282e;color:#fff;cursor:pointer;
+  }
+  .toolbar button:hover{background:#33363d}
+
+  /* ---------- Stage / phone ---------- */
+  .stage{display:flex;justify-content:center;padding:30px 16px 60px}
+  .phone{
+    width:390px;max-width:100%;
+    background:#0c0d10;border-radius:42px;padding:12px;
+    box-shadow:0 30px 70px rgba(0,0,0,.35);
+  }
+  .phone .notch{height:26px;display:flex;align-items:center;justify-content:center}
+  .phone .notch i{display:block;width:54px;height:6px;border-radius:6px;background:#2a2c31}
+  .viewport{
+    background:var(--bg);border-radius:30px;overflow:hidden;
+    height:780px;position:relative;
+  }
+  .screens{height:100%;position:relative}
+  .screen{
+    position:absolute;inset:0;display:none;flex-direction:column;
+    height:100%;overflow-y:auto;
+  }
+  .screen.active{display:flex}
+
+  /* ---------- App header (червен bar) ---------- */
+  .app-header{
+    background:var(--pc-red);
+    padding:16px 20px;display:flex;align-items:center;justify-content:space-between;
+    flex-shrink:0;
+  }
+  .brand{display:flex;align-items:center;gap:9px;color:#fff;text-decoration:none}
+  .brand .mark{
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .brand .mark img{height:28px;width:auto;display:block}
+  .brand .mark svg{width:16px;height:16px}
+  .brand .name{display:none}
+  .brand .name small{display:block;font-weight:400;font-size:8px;letter-spacing:.06em;color:#ffd5d9;margin-top:1px}
+  .header-right{display:flex;align-items:center;gap:12px}
+  .header-tag{color:rgba(255,255,255,.85);font-size:11px;font-weight:600}
+  .icon-btn{
+    width:30px;height:30px;border-radius:50%;border:none;cursor:pointer;
+    background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;
+  }
+  .icon-btn svg{width:17px;height:17px;color:#fff}
+
+  /* ---------- Sub-bar (back + заглавие) ---------- */
+  .subbar{
+    display:flex;align-items:center;gap:10px;padding:12px 18px;
+    border-bottom:1px solid var(--gray100);background:#fff;flex-shrink:0;
+  }
+  .back{
+    border:none;background:none;cursor:pointer;color:var(--gray500);
+    display:flex;align-items:center;padding:4px;border-radius:6px;
+  }
+  .back:hover{background:var(--gray100)}
+  .back svg{width:18px;height:18px}
+  .subbar .s-title{font-weight:900;font-size:15px;color:var(--gray900)}
+
+  /* progress bar */
+  .progress{height:4px;background:var(--gray200);flex-shrink:0}
+  .progress > i{display:block;height:100%;background:var(--pc-red);transition:width .4s ease}
+
+  /* ---------- Body ---------- */
+  .body{padding:20px 18px 28px;flex:1}
+  .h2{font-size:15px;font-weight:900;color:var(--gray900);text-transform:uppercase;letter-spacing:.04em;margin:0 0 4px}
+  .lead{color:var(--gray500);font-size:13px;line-height:1.5;margin:0 0 18px}
+  .label{font-size:11px;font-weight:700;color:var(--gray500);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:7px}
+
+  .card{background:var(--gray50);border:1px solid var(--gray200);border-radius:var(--radius-xl);padding:16px;margin-bottom:12px}
+  .card-plain{background:#fff;border:1px solid var(--gray200);border-radius:var(--radius-xl);padding:16px;margin-bottom:12px}
+
+  /* inputs */
+  .field{margin-bottom:14px}
+  .input{
+    width:100%;font-family:inherit;font-size:14px;color:var(--gray900);
+    padding:13px 14px;border:1.5px solid var(--gray300);border-radius:var(--radius-lg);
+    background:#fff;outline:none;transition:border-color .15s;
+  }
+  .input::placeholder{color:var(--gray400)}
+  .input:focus{border-color:var(--pc-red)}
+
+  /* buttons */
+  .btn{
+    font-family:inherit;font-weight:700;font-size:14px;cursor:pointer;
+    border:none;border-radius:var(--radius-lg);padding:13px 22px;transition:filter .15s,background .15s;
+  }
+  .btn:focus-visible{outline:3px solid rgba(213,20,38,.4);outline-offset:2px}
+  .btn-primary{background:var(--pc-red);color:#fff}
+  .btn-primary:hover{filter:brightness(.94)}
+  .btn-block{width:100%}
+  .btn-ghost{background:#fff;color:var(--gray700);border:1.5px solid var(--gray300)}
+  .btn-ghost:hover{background:var(--gray50)}
+  .btn-green{background:var(--green);color:#fff}
+  .btn-green:hover{filter:brightness(.94)}
+  .btn-ms{
+    display:flex;align-items:center;justify-content:center;gap:10px;width:100%;
+    background:#fff;color:#3b3b3b;border:1.5px solid var(--gray300);font-weight:700;
+  }
+  .btn-ms:hover{background:var(--gray50)}
+  .btn-ms svg{width:18px;height:18px}
+  .btn-row{display:flex;gap:10px;margin-top:6px}
+  .btn-row .btn{flex:1}
+
+  .divider-or{display:flex;align-items:center;gap:12px;color:var(--gray400);font-size:12px;margin:16px 0}
+  .divider-or::before,.divider-or::after{content:"";flex:1;height:1px;background:var(--gray200)}
+
+  .muted{color:var(--gray500);font-size:12px}
+  .center{text-align:center}
+  .link{color:var(--pc-red);font-weight:700;text-decoration:none;cursor:pointer}
+  .link:hover{text-decoration:underline}
+
+  /* ---------- Dashboard tiles ---------- */
+  .greeting{margin-bottom:16px}
+  .greeting .hi{font-size:18px;font-weight:900;color:var(--gray900)}
+  .greeting .sub{color:var(--gray500);font-size:13px;margin-top:2px}
+  .tiles{display:flex;flex-direction:column;gap:12px}
+  .tile{
+    display:flex;align-items:center;gap:14px;text-align:left;width:100%;
+    background:#fff;border:1.5px solid var(--gray200);border-radius:var(--radius-xl);
+    padding:16px;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .05s;
+  }
+  .tile:hover{border-color:var(--pc-red);box-shadow:0 6px 18px rgba(213,20,38,.10)}
+  .tile:active{transform:scale(.995)}
+  .tile .t-ico{
+    width:46px;height:46px;border-radius:12px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;background:var(--tint);
+  }
+  .tile .t-ico svg{width:24px;height:24px;color:var(--pc-red)}
+  .tile .t-txt{flex:1;min-width:0}
+  .tile .t-h{font-weight:900;font-size:14px;color:var(--gray900);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .tile .t-d{color:var(--gray500);font-size:12px;line-height:1.4;margin-top:2px}
+  .tile .t-arrow{color:var(--gray300)}
+  .tile .t-arrow svg{width:18px;height:18px}
+  .chip{font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;padding:2px 7px;border-radius:999px}
+  .chip-live{background:#dcfce7;color:#166534}
+  .chip-new{background:var(--tint);color:var(--pc-red)}
+  .tile.attn{border-color:var(--pc-red);background:linear-gradient(180deg,#fff, #fff)}
+  .tile.attn .t-ico{background:var(--pc-red)}
+  .tile.attn .t-ico svg{color:#fff}
+
+  /* ---------- Summary / rows ---------- */
+  .sum-amount{text-align:center;padding:6px 0 14px;border-bottom:2px solid var(--pc-red);margin-bottom:14px}
+  .sum-amount .lbl{font-size:11px;font-weight:700;color:var(--gray500);text-transform:uppercase;letter-spacing:.06em}
+  .sum-amount .val{font-size:34px;font-weight:900;color:var(--pc-red);line-height:1.1;margin-top:2px}
+  .kv{display:flex;justify-content:space-between;align-items:center;padding:9px 0;font-size:14px}
+  .kv + .kv{border-top:1px solid var(--gray200)}
+  .kv .k{color:var(--gray500)}
+  .kv .v{font-weight:700;color:var(--gray900)}
+
+  /* docs list */
+  .doclist{background:#fff;border:1px solid var(--gray200);border-radius:var(--radius-xl);overflow:hidden}
+  .docrow{display:flex;align-items:center;gap:12px;padding:13px 14px}
+  .docrow + .docrow{border-top:1px solid var(--gray100)}
+  .docrow .d-ico{width:26px;height:26px;color:var(--pc-red);flex-shrink:0}
+  .docrow .d-name{flex:1;font-size:13px;color:var(--gray800)}
+  .docrow .d-act{flex-shrink:0}
+  .check-ok{color:var(--green)}
+  .check-ok svg{width:22px;height:22px}
+  .btn-xs{font-size:12px;font-weight:700;padding:6px 14px;border-radius:7px;background:var(--pc-red);color:#fff;border:none;cursor:pointer}
+  .btn-xs:hover{filter:brightness(.94)}
+  .btn-xs.ghost{background:#fff;color:var(--pc-red);border:1.5px solid var(--pc-red)}
+
+  /* OTP boxes */
+  .otp{display:flex;gap:8px;justify-content:center;margin:14px 0}
+  .otp .box{width:42px;height:52px;border:1.5px solid var(--gray300);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;color:var(--gray900)}
+  .otp .box.filled{border-color:var(--pc-red);background:var(--tint);color:var(--pc-red)}
+
+  /* slider (mini-calculator) */
+  .slider-wrap{position:relative;height:24px;margin:8px 0 4px}
+  .slider-track{position:absolute;top:50%;transform:translateY(-50%);left:0;right:0;height:8px;border-radius:999px;background:var(--gray200);overflow:hidden}
+  .slider-fill{position:absolute;left:0;top:0;height:100%;background:var(--pc-red)}
+  input[type=range].pc-slider{
+    -webkit-appearance:none;appearance:none;background:transparent;cursor:pointer;
+    position:absolute;top:50%;transform:translateY(-50%);left:0;width:100%;height:24px;margin:0;
+  }
+  input[type=range].pc-slider::-webkit-slider-runnable-track{height:8px;background:transparent}
+  input[type=range].pc-slider::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:22px;height:22px;margin-top:-7px;border-radius:999px;
+    background:#fff;border:3px solid var(--pc-red);box-shadow:0 2px 6px rgba(213,20,38,.35);
+  }
+  input[type=range].pc-slider::-moz-range-thumb{width:22px;height:22px;border-radius:999px;background:#fff;border:3px solid var(--pc-red)}
+  .range-ends{display:flex;justify-content:space-between;font-size:11px;font-weight:600;color:var(--gray400);margin-top:2px}
+
+  .term-cards{display:flex;gap:8px;margin-top:8px}
+  .term-card{
+    flex:1;border:2px solid var(--gray200);border-radius:var(--radius-lg);padding:10px;background:#fff;cursor:pointer;text-align:center;position:relative;
+  }
+  .term-card.sel{border-color:var(--pc-red);background:var(--tint)}
+  .term-card .ti{font-size:15px;font-weight:900;color:var(--gray900)}
+  .term-card.sel .ti{color:var(--pc-red)}
+  .term-card .tt{font-size:11px;color:var(--gray400);margin-top:2px}
+  .term-card .badge{position:absolute;top:-8px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;font-size:8px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;padding:2px 6px;border-radius:999px;white-space:nowrap}
+
+  /* status / success */
+  .center-state{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 24px;gap:8px}
+  .state-ico{width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:6px}
+  .state-ico.ok{background:#dcfce7}
+  .state-ico.ok svg{width:46px;height:46px;color:var(--green)}
+  .state-ico.warn{background:#fee2e2}
+  .state-ico.warn svg{width:42px;height:42px;color:var(--pc-red)}
+  .state-h{font-size:19px;font-weight:900;color:var(--gray900)}
+  .state-p{color:var(--gray500);font-size:13px;line-height:1.5;max-width:280px}
+  .spinner{width:54px;height:54px;border-radius:50%;border:5px solid var(--gray200);border-top-color:var(--pc-red);animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .pill-status{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px}
+  .pill-status.warn{background:#fef3c7;color:#92400e}
+  .pill-status.ok{background:#dcfce7;color:#166534}
+  .pill-status.due{background:#fee2e2;color:#991b1b}
+
+  .progress-loan{height:8px;border-radius:999px;background:var(--gray200);overflow:hidden;margin:6px 0}
+  .progress-loan > i{display:block;height:100%;background:var(--pc-red)}
+
+  .secure-note{display:flex;align-items:center;gap:8px;color:var(--gray500);font-size:11px;margin-top:10px;justify-content:center}
+  .secure-note svg{width:14px;height:14px;color:var(--green)}
+
+  .contact-foot{text-align:center;padding:14px;color:var(--gray400);font-size:12px;border-top:1px solid var(--gray100)}
+  .contact-foot b{color:var(--pc-red)}
+
+  /* info box (обезпечение) */
+  .info-box{display:flex;gap:10px;background:#fffbeb;border:1px solid #fde68a;border-radius:var(--radius-lg);padding:12px 14px;margin:4px 0 16px}
+  .info-box .i-ico{color:#d97706;flex-shrink:0;width:20px;height:20px;margin-top:1px}
+  .info-box .i-txt{font-size:12.5px;color:#92400e;line-height:1.45}
+  .info-box .i-txt b{color:#7c2d12}
+
+  /* selectable option (радио-карта) */
+  .opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:2px solid var(--gray200);background:#fff;border-radius:var(--radius-lg);padding:13px 14px;cursor:pointer;margin-bottom:10px;transition:border-color .15s,background .15s}
+  .opt:hover{border-color:var(--gray300)}
+  .opt.sel{border-color:var(--pc-red);background:var(--tint)}
+  .opt .radio{width:20px;height:20px;border:2px solid var(--gray400);border-radius:50%;flex-shrink:0;position:relative}
+  .opt.sel .radio{border-color:var(--pc-red)}
+  .opt.sel .radio::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--pc-red)}
+  .opt .o-txt{font-weight:700;font-size:14px;color:var(--gray800)}
+  .opt.sel .o-txt{color:var(--pc-red)}
+
+  /* file upload */
+  .upload{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px dashed var(--gray300);border-radius:var(--radius-lg);padding:13px 14px;background:var(--gray50);cursor:pointer;margin-bottom:10px;transition:border-color .15s,background .15s}
+  .upload:hover{border-color:var(--pc-red);background:var(--tint)}
+  .upload.uploaded{border-style:solid;border-color:#86efac;background:#f0fdf4}
+  .upload .u-ico{width:36px;height:36px;border-radius:9px;background:#fff;border:1px solid var(--gray200);display:flex;align-items:center;justify-content:center;color:var(--pc-red);flex-shrink:0}
+  .upload .u-ico svg{width:18px;height:18px}
+  .upload .u-txt{flex:1;min-width:0}
+  .upload .u-h{font-weight:700;font-size:13px;color:var(--gray800)}
+  .upload .u-d{font-size:11px;color:var(--gray500);line-height:1.35;margin-top:1px}
+  .upload .u-state{font-size:12px;font-weight:700;color:var(--pc-red);display:flex;align-items:center;gap:4px;flex-shrink:0;white-space:nowrap}
+
+  .section-h{font-size:12px;font-weight:900;color:var(--gray700);text-transform:uppercase;letter-spacing:.05em;margin:18px 0 10px;padding-top:14px;border-top:1px solid var(--gray100)}
+  .section-h:first-of-type{border-top:none;padding-top:0;margin-top:0}
+
+  /* steps overview (поръчителство) */
+  .steps{margin:4px 0 18px}
+  .step-li{display:flex;gap:12px;align-items:flex-start;padding:11px 0}
+  .step-li + .step-li{border-top:1px solid var(--gray100)}
+  .step-num{width:26px;height:26px;border-radius:50%;background:var(--tint);color:var(--pc-red);font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .step-tx .sh{font-weight:700;font-size:13.5px;color:var(--gray900)}
+  .step-tx .sd{font-size:12px;color:var(--gray500);line-height:1.4;margin-top:1px}
+
+  /* single consent checkbox */
+  .consent{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--gray200);border-radius:var(--radius-lg);padding:13px 14px;cursor:pointer;background:#fff;margin-bottom:12px;width:100%;text-align:left}
+  .consent.sel{border-color:var(--pc-red);background:var(--tint)}
+  .consent .cbox{width:20px;height:20px;border:2px solid var(--gray400);border-radius:5px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;margin-top:1px}
+  .consent.sel .cbox{border-color:var(--pc-red);background:var(--pc-red)}
+  .consent .cbox svg{width:13px;height:13px;opacity:0}
+  .consent.sel .cbox svg{opacity:1}
+  .consent .ctxt{font-size:13px;font-weight:700;color:var(--gray800);line-height:1.4}
+  .consent.sel .ctxt{color:var(--pc-red)}
+
+  /* read-only поле + акцент върху доходите при преглед */
+  .input.ro{background:var(--gray100);border-color:var(--gray200);color:var(--gray500);cursor:not-allowed}
+  .review-emph{background:#fdf2f3;border:1px solid #f3c0c5;border-radius:var(--radius-xl);padding:16px;margin:6px 0 14px}
+  .review-emph .section-h{border-top:none;padding-top:0;margin-top:0;color:var(--pc-red)}
+  select.input{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:16px;padding-right:38px}
+
+  /* декларации (списък с чекбокси) */
+  .decl{background:var(--gray50);border:1px solid var(--gray200);border-radius:var(--radius-xl);overflow:hidden;margin-bottom:14px}
+  .decl-all{display:flex;gap:10px;align-items:center;padding:12px 14px;background:#fff;border-bottom:2px solid var(--gray200);cursor:pointer;font-weight:700;font-size:13px;color:var(--gray900)}
+  .decl-row{display:flex;gap:10px;align-items:flex-start;padding:11px 14px;cursor:pointer;font-size:12px;color:var(--gray500);line-height:1.5}
+  .decl-row + .decl-row{border-top:1px solid var(--gray100)}
+  .decl input{accent-color:var(--pc-red);width:16px;height:16px;flex-shrink:0;margin-top:1px}
+  .decl-all input{margin-top:0}
+  .decl .link{display:inline}
+
+  /* Да/Не радио */
+  .yn{display:flex;gap:14px;font-size:13px}
+  .yn label{display:flex;align-items:center;gap:5px;cursor:pointer;color:var(--gray700);font-weight:400}
+  .yn input{accent-color:var(--pc-red)}
+
+  /* ДОЛД модал */
+  .modal{position:absolute;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.5)}
+  .modal.open{display:flex}
+  .modal-box{background:#fff;border-radius:var(--radius-xl);max-height:88%;width:100%;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+  .modal-head{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;background:var(--pc-red);color:#fff}
+  .modal-head .mh-title{font-weight:700;font-size:13.5px;padding-right:10px}
+  .modal-head .mh-x{background:none;border:none;color:#fff;font-size:24px;cursor:pointer;line-height:1}
+  .modal-body{overflow-y:auto;padding:16px;font-size:11.5px;color:var(--gray600);line-height:1.55;white-space:pre-line;text-align:justify}
+  .modal-foot{padding:12px 16px;border-top:1px solid var(--gray100)}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.001ms !important;transition-duration:.001ms !important}
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div>
+    <div class="t-title">ProfiCredit · Клиентска зона</div>
+    <div class="t-sub">Дизайнерски прототип · дизайн на proficredit-loan-app</div>
+  </div>
+  <div class="spacer"></div>
+  <button onclick="prevScreen()">‹ Назад</button>
+  <select id="nav" onchange="show(this.value)">
+    <optgroup label="Достъп (Azure AD B2C)">
+      <option value="login">Вход</option>
+      <option value="register">Регистрация</option>
+    </optgroup>
+    <optgroup label="Начало">
+      <option value="dashboard">Табло — 4 опции</option>
+    </optgroup>
+    <optgroup label="2 · Нов кредит">
+      <option value="new_loan">Калкулатор — нов кредит</option>
+      <option value="new_loan_confirm">Преглед и потвърждение на данни</option>
+    </optgroup>
+    <optgroup label="1 · Одобрение → подписване">
+      <option value="approved">Одобрен кредит + обезпечение</option>
+      <option value="collect">Доп. данни и документи</option>
+      <option value="idenfy">Идентификация (iDenfy)</option>
+      <option value="idenfy_wait">Обработка на документи</option>
+      <option value="sign_request">Подписване — поискай код</option>
+      <option value="sign_enter">Подписване — въведи код</option>
+      <option value="sign_progress">Подписване — документи</option>
+      <option value="sign_success">Успешно подписан</option>
+    </optgroup>
+    <optgroup label="3 · Задължения + web POS">
+      <option value="obligations">Текущи задължения</option>
+      <option value="pay">Плащане през web POS</option>
+      <option value="pay_success">Успешно плащане</option>
+    </optgroup>
+    <optgroup label="4 · Поръчителство">
+      <option value="guarantor">Поръчителство — начало</option>
+      <option value="guar_associate">Потвърждение на самоличност</option>
+      <option value="guar_confirm">Потвърди поръчителството</option>
+      <option value="guar_data">Данни на поръчителя</option>
+      <option value="guar_idenfy">Идентификация</option>
+      <option value="guar_sign">Подписване — поръчителство</option>
+      <option value="guar_success">Успешно поръчителство</option>
+    </optgroup>
+    <optgroup label="Профил и записи">
+      <option value="my_loans">Моите кредити</option>
+      <option value="documents">Документи</option>
+      <option value="profile">Профил</option>
+    </optgroup>
+  </select>
+  <button onclick="nextScreen()">Напред ›</button>
+</div>
+
+<div class="stage">
+  <div class="phone">
+    <div class="notch"><i></i></div>
+    <div class="viewport">
+      <div class="screens" id="screens">
+
+        <!-- ============ LOGIN ============ -->
+        <section class="screen active" id="login">
+          <div class="app-header">
+            <a class="brand">
+              <span class="mark">${LOGO}</span>
+              <span class="name">PROFI CREDIT<small>Profireal Group</small></span>
+            </a>
+          </div>
+          <div class="body">
+            <h1 class="h2" style="text-align:center;margin-bottom:6px">Влизане в клиентската зона</h1>
+            <p class="lead center">Управлявай кредитите си, подписвай документи и плащай вноски онлайн.</p>
+
+            <button class="btn btn-ms" onclick="show('dashboard')">
+              <svg viewBox="0 0 23 23" aria-hidden="true"><rect width="10" height="10" x="1" y="1" fill="#f25022"/><rect width="10" height="10" x="12" y="1" fill="#7fba00"/><rect width="10" height="10" x="1" y="12" fill="#00a4ef"/><rect width="10" height="10" x="12" y="12" fill="#ffb900"/></svg>
+              Вход с Microsoft
+            </button>
+            <div class="divider-or">или с имейл и парола</div>
+
+            <div class="field"><input class="input" type="email" placeholder="Имейл адрес" value="maria.ivanova@abv.bg"></div>
+            <div class="field"><input class="input" type="password" placeholder="Парола" value="••••••••••"></div>
+            <button class="btn btn-primary btn-block" onclick="show('dashboard')">Влизане</button>
+
+            <p class="center muted" style="margin-top:18px">
+              Нямаш акаунт? <a class="link" onclick="show('register')">Регистрирай се сега</a>
+            </p>
+            <p class="center" style="margin-top:6px"><a class="link" style="font-weight:400;color:var(--gray500)">Забравена парола?</a></p>
+          </div>
+          <div class="contact-foot">За контакти: <b>0700 17 011</b></div>
+        </section>
+
+        <!-- ============ REGISTER ============ -->
+        <section class="screen" id="register">
+          <div class="app-header">
+            <a class="brand"><span class="mark">${LOGO}</span><span class="name">PROFI CREDIT<small>Profireal Group</small></span></a>
+          </div>
+          <div class="subbar"><button class="back" onclick="show('login')">${ARROW_L}</button><div class="s-title">Регистрация</div></div>
+          <div class="body">
+            <p class="lead">Създай профил с имейл. Ще ти изпратим код за потвърждение, след което задаваш парола. Профилът се управлява през Microsoft Azure AD B2C.</p>
+
+            <div class="field">
+              <label class="label">Имейл адрес</label>
+              <input class="input" type="email" placeholder="name@example.com" value="maria.ivanova@abv.bg">
+            </div>
+            <div class="field">
+              <label class="label">Код за потвърждение</label>
+              <div class="btn-row" style="margin-top:0">
+                <input class="input" placeholder="6-цифрен код" style="flex:1.4">
+                <button class="btn btn-ghost" style="flex:1">Изпрати код</button>
+              </div>
+            </div>
+            <div class="field">
+              <label class="label">Нова парола</label>
+              <input class="input" type="password" placeholder="Поне 8 символа">
+            </div>
+            <div class="field">
+              <label class="label">Потвърди парола</label>
+              <input class="input" type="password" placeholder="Повтори паролата">
+            </div>
+            <button class="btn btn-primary btn-block" onclick="show('dashboard')">Регистрирай се</button>
+            <p class="center muted" style="margin-top:16px">Имаш профил? <a class="link" onclick="show('login')">Влез тук</a></p>
+          </div>
+        </section>
+
+        <!-- ============ DASHBOARD ============ -->
+        <section class="screen" id="dashboard">
+          <div class="app-header">
+            <a class="brand"><span class="mark">${LOGO}</span><span class="name">PROFI CREDIT<small>Profireal Group</small></span></a>
+            <div class="header-right">
+              <button class="icon-btn" onclick="show('profile')" title="Профил">${USER_ICO}</button>
+            </div>
+          </div>
+          <div class="body">
+            <div class="greeting">
+              <div class="hi">Здравей, Мария 👋</div>
+              <div class="sub">Какво искаш да направиш днес?</div>
+            </div>
+
+            <div class="tiles">
+              <!-- 1 -->
+              <button class="tile attn" onclick="setIdenfy(true);show('approved')">
+                <span class="t-ico">${SIGN_ICO}</span>
+                <span class="t-txt">
+                  <span class="t-h">Финализирай кредита <span class="chip chip-live">за подпис</span></span>
+                  <span class="t-d">Имаш одобрени параметри. Прегледай и подпиши договорната документация.</span>
+                </span>
+                <span class="t-arrow">${ARROW_R}</span>
+              </button>
+              <!-- 2 -->
+              <button class="tile" onclick="show('new_loan')">
+                <span class="t-ico">${PLUS_ICO}</span>
+                <span class="t-txt">
+                  <span class="t-h">Кандидатствай за нов кредит <span class="chip chip-new">ново</span></span>
+                  <span class="t-d">Избери сума и срок и подай нова заявка изцяло онлайн.</span>
+                </span>
+                <span class="t-arrow">${ARROW_R}</span>
+              </button>
+              <!-- 3 -->
+              <button class="tile" onclick="show('obligations')">
+                <span class="t-ico">${WALLET_ICO}</span>
+                <span class="t-txt">
+                  <span class="t-h">Моите задължения <span class="chip chip-new">ново</span></span>
+                  <span class="t-d">Виж дължимите вноски и плати онлайн с карта през web POS.</span>
+                </span>
+                <span class="t-arrow">${ARROW_R}</span>
+              </button>
+              <!-- 4 -->
+              <button class="tile" onclick="show('guarantor')">
+                <span class="t-ico">${GUAR_ICO}</span>
+                <span class="t-txt">
+                  <span class="t-h">Поръчителство <span class="chip chip-new">ново</span></span>
+                  <span class="t-d">Стани поръчител по кредит — свържи се, попълни данните си и подпиши договора.</span>
+                </span>
+                <span class="t-arrow">${ARROW_R}</span>
+              </button>
+            </div>
+          </div>
+          <div class="contact-foot">За контакти: <b>0700 17 011</b></div>
+        </section>
+
+        <!-- ============ 1 · APPROVED PARAMS ============ -->
+        <section class="screen" id="approved">
+          <div class="app-header">
+            <a class="brand"><span class="mark">${LOGO}</span><span class="name">PROFI CREDIT<small>Profireal Group</small></span></a>
+            <div class="header-right"><button class="icon-btn" onclick="show('profile')">${USER_ICO}</button></div>
+          </div>
+          <div class="subbar"><button class="back" onclick="show('dashboard')">${ARROW_L}</button><div class="s-title">Одобрен кредит</div></div>
+          <div class="body">
+            <div class="center" style="margin-bottom:14px">
+              <span class="pill-status warn">${INFO_ICO} Предварително одобрен</span>
+            </div>
+            <p class="lead center">Прегледай одобрените параметри. След няколко стъпки ще преминеш към подписване.</p>
+
+            <div class="card">
+              <div class="sum-amount">
+                <div class="lbl">Сума</div>
+                <div class="val">500 €</div>
+              </div>
+              <div class="kv"><span class="k">Месечна вноска</span><span class="v">32.20 €</span></div>
+              <div class="kv"><span class="k">Срок</span><span class="v">18 месеца</span></div>
+              <div class="kv"><span class="k">Фиксиран ГЛП</span><span class="v">41.60%</span></div>
+              <div class="kv"><span class="k">ГПР</span><span class="v">50.52%</span></div>
+              <div class="kv"><span class="k">Застраховка</span><span class="v">Да</span></div>
+            </div>
+
+            <div class="info-box">
+              <span class="i-ico">${INFO_ICO}</span>
+              <span class="i-txt">Одобрен сте за кредит, за който се изисква да предоставите <b>допълнително обезпечение в 15-дневен срок</b> от подписване на договора за кредит. Моля, отбележете как ще го осигурите.</span>
+            </div>
+
+            <label class="label">Вид обезпечение</label>
+            <button class="opt" onclick="pickOpt(this,'guar')"><span class="radio"></span><span class="o-txt">Предоставяне на поръчител</span></button>
+            <button class="opt" onclick="pickOpt(this)"><span class="radio"></span><span class="o-txt">Предоставяне на банкова гаранция</span></button>
+            <button class="opt" onclick="pickOpt(this)"><span class="radio"></span><span class="o-txt">Ще избера до 15 дни</span></button>
+
+            <div id="guarFields" style="display:none">
+              <div class="info-box" style="background:#eff6ff;border-color:#bfdbfe">
+                <span class="i-ico" style="color:#2563eb">${INFO_ICO}</span>
+                <span class="i-txt" style="color:#1e40af">Посочи поръчителя — ще му изпратим <b>SMS с защитен линк</b> за онбординг: свързване с кредита, идентификация и подпис на договора за поръчителство.</span>
+              </div>
+              <div class="field"><label class="label">Име на поръчителя</label><input class="input" placeholder="Име и фамилия"></div>
+              <div class="field"><label class="label">Мобилен телефон на поръчителя</label><input class="input" inputmode="tel" placeholder="+359 ..."></div>
+              <p class="muted" style="margin-top:-4px">Линкът е еднократен и с изтичащ срок. Поръчителят го отваря и потвърждава самоличност със SMS код.</p>
+            </div>
+
+            <button class="btn btn-primary btn-block" style="margin-top:6px" onclick="show('collect')">Продължи →</button>
+            <button class="btn btn-ghost btn-block" style="margin-top:10px" onclick="show('dashboard')">Анулирай заявката</button>
+          </div>
+        </section>
+
+        <!-- ============ COLLECT — контакти + документи ============ -->
+        <section class="screen" id="collect">
+          <div class="app-header">
+            <a class="brand"><span class="mark">${LOGO}</span><span class="name">PROFI CREDIT<small>Profireal Group</small></span></a>
+            <div class="header-tag">Преди идентификация</div>
+          </div>
+          <div class="progress"><i style="width:55%"></i></div>
+          <div class="subbar"><button class="back" onclick="show('approved')">${ARROW_L}</button><div class="s-title">Допълнителни данни</div></div>
+          <div class="body">
+            <p class="lead">Нуждаем се от лице(а) за контакт и няколко документа, преди да преминем към идентификация.</p>
+
+            <div class="section-h">Лица за контакт</div>
+            <div class="field"><label class="label">Лице за контакт 1</label><input class="input" placeholder="Име и фамилия" style="margin-bottom:8px"><input class="input" placeholder="Мобилен телефон" inputmode="tel"></div>
+            <div class="field"><label class="label">Лице за контакт 2 (по избор)</label><input class="input" placeholder="Име и фамилия" style="margin-bottom:8px"><input class="input" placeholder="Мобилен телефон" inputmode="tel"></div>
+
+            <div class="section-h">Документи</div>
+            <button class="upload" onclick="markUpload(this)">
+              <span class="u-ico">${UPLOAD_ICO}</span>
+              <span class="u-txt"><span class="u-h">Документ за доход</span><span class="u-d">Служебна бележка, платежна ведомост или банково извлечение · PDF/JPG</span></span>
+              <span class="u-state">Качи</span>
+            </button>
+            <button class="upload" onclick="markUpload(this)">
+              <span class="u-ico">${UPLOAD_ICO}</span>
+              <span class="u-txt"><span class="u-h">Друг документ <span style="font-weight:400;color:var(--gray400)">(по избор)</span></span><span class="u-d">ТЕЛК решение, документ за външно рефинансиране и др. · PDF/JPG</span></span>
+              <span class="u-state">Качи</span>
+            </button>
+
+            <button class="btn btn-primary btn-block" style="margin-top:6px" onclick="proceedAfterCollect()">Продължи →</button>
+          </div>
+        </section>
+
+        <!-- ============ IDENFY — идентификация ============ -->
+        <section class="screen" id="idenfy">
+          <div class="app-header">
+            <a class="brand"><span class="mark">${LOGO}</span><span class="name">PROFI CREDIT<small>Profireal Group</small></span></a>
+            <div class="header-tag">Идентификация</div>
+          </div>
+          <div class="progress"><i style="width:75%"></i></div>
+          <div class="subbar"><button class="back" onclick="show('collect')">${ARROW_L}</button><div class="s-title">Идентификация</div></div>
+          <div class="body" style="text-align:center">
+            <div style="width:120px;height:120px;border-radius:20px;background:var(--gray50);border:1px solid var(--gray200);display:flex;align-items:center;justify-content:center;margin:18px auto 16px;color:var(--pc-red)">
+              <span style="width:64px;height:64px;display:block">${IDCARD_ICO}</span>
+            </div>
+            <h2 class="h2" style="text-transform:none;letter-spacing:0">Самоличност с iDenfy</h2>
+            <p class="lead" style="margin-top:8px">Ще те пренасочим към iDenfy за заснемане на лична карта и кратко селфи (liveness). Това отнема около минута.</p>
+            <button class="btn btn-primary btn-block" onclick="show('idenfy_wait')">Започни идентификация</button>
+            <div class="secure-note">${LOCK_ICO} Данните се обработват сигурно от лицензиран KYC доставчик</div>
+          </div>
+        </section>
+
+        <!-- ============ IDENFY — обработка ============ -->
+        <section class="screen" id="idenfy_wait">
+          <div class="app-header">
+            <a class="brand"><span class="mark">${LOGO}</span><span class="name">PROFI CREDIT<small>Profireal Group</small></span></a>
+          </div>
+          <div class="center-state">
+            <div class="spinner"></div>
+            <div class="state-h" style="margin-top:14px">Разглеждаме документите ти</div>
+            <div class="state-p">Това може да отнеме до 20 минути. Ще те уведомим чрез SMS, когато сме готови.</div>
+            <button class="btn btn-primary btn-block" style="max-width:240px;margin-top:18px" onclick="show('sign_request')">Премини към подписване →</button>
+            <div class="muted" style="margin-top:8px">демо · в реалния поток продължава автоматично</div>
+          </div>
+        </section>
+
+        <!-- ============ SIGN — REQUEST CODE ============ -->
+        <section class="screen" id="sign_request">
+          <div class="app-header">
+            <a class="brand"><span class="mark">${LOGO}</span><span class="name">PROFI CREDIT<small>Profireal Group</small></span></a>
+          </div>
+          <div class="subbar"><button class="back" onclick="show('approved')">${ARROW_L}</button><div class="s-title">Подписване на документи</div></div>
+          <div class="body">
+            <p class="lead">Натисни „Поискай код“ — на потвърдения телефон <b>+359 88 900 0001</b> ще получиш код за електронен подпис.</p>
+            <button class="btn btn-primary btn-block" onclick="show('sign_enter')">Поискай код</button>
+
+            <label class="label" style="margin-top:20px">Документи за подпис (7)</label>
+            <div class="doclist">
+              <div class="docrow">${DOC_ICO}<span class="d-name">Искане за потребителски кредит</span></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">Договор за потребителски кредит</span></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">Декларация 42</span></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">СЕФ при ДПК</span></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">Декларация 66</span></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">Застрахователен сертификат</span></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">Заявление за застраховане</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ SIGN — ENTER CODE ============ -->
+        <section class="screen" id="sign_enter">
+          <div class="app-header">
+            <a class="brand"><span class="mark">${LOGO}</span><span class="name">PROFI CREDIT<small>Profireal Group</small></span></a>
+          </div>
+          <div class="subbar"><button class="back" onclick="show('sign_request')">${ARROW_L}</button><div class="s-title">Подписване на документи</div></div>
+          <div class="body">
+            <p class="lead center">Въведи получения код за подпис</p>
+            <div class="otp">
+              <div class="box filled">1</div><div class="box filled">2</div><div class="box filled">3</div>
+              <div class="box filled">4</div><div class="box filled">5</div><div class="box filled">6</div>
+            </div>
+            <p class="center muted" style="margin-bottom:16px">Не получи код? <a class="link" style="font-size:12px">Поискай нов код</a></p>
+            <button class="btn btn-green btn-block" onclick="show('sign_progress')">Потвърди и подпиши</button>
+            <div class="secure-note">${LOCK_ICO} Сесията за подписване изтича след 00:30 мин</div>
+          </div>
+        </section>
+
+        <!-- ============ SIGN — PROGRESS ============ -->
+        <section class="screen" id="sign_progress">
+          <div class="app-header">
+            <a class="brand"><span class="mark">${LOGO}</span><span class="name">PROFI CREDIT<small>Profireal Group</small></span></a>
+          </div>
+          <div class="subbar"><button class="back" onclick="show('sign_enter')">${ARROW_L}</button><div class="s-title">Подписване на документи</div></div>
+          <div class="body">
+            <div class="center" style="margin-bottom:12px"><span class="pill-status ok">${CHECK_SM} Кодът е потвърден</span></div>
+            <p class="lead">Документите се подписват автоматично с потвърдения код. Остават <b>2 от 7</b>.</p>
+            <div class="doclist">
+              <div class="docrow">${DOC_ICO}<span class="d-name">Искане за потребителски кредит</span><span class="d-act check-ok">${CHECK_BIG}</span></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">Договор за потребителски кредит</span><span class="d-act check-ok">${CHECK_BIG}</span></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">Декларация 42</span><span class="d-act check-ok">${CHECK_BIG}</span></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">СЕФ при ДПК</span><span class="d-act check-ok">${CHECK_BIG}</span></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">Декларация 66</span><span class="d-act check-ok">${CHECK_BIG}</span></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">Застрахователен сертификат</span><span class="d-act"><span class="spinner" style="width:18px;height:18px;border-width:3px"></span></span></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">Заявление за застраховане</span><span class="d-act"><span class="spinner" style="width:18px;height:18px;border-width:3px"></span></span></div>
+            </div>
+            <button class="btn btn-primary btn-block" style="margin-top:16px" onclick="show('sign_success')">Приключи подписването</button>
+          </div>
+        </section>
+
+        <!-- ============ SIGN — SUCCESS ============ -->
+        <section class="screen" id="sign_success">
+          <div class="app-header">
+            <a class="brand"><span class="mark">${LOGO}</span><span class="name">PROFI CREDIT<small>Profireal Group</small></span></a>
+          </div>
+          <div class="center-state">
+            <div class="state-ico ok">${CHECK_HUGE}</div>
+            <div class="state-h">Успешно подписани документи</div>
+            <div class="state-p">Кредитът е изпратен за изплащане. Сумата ще постъпи по посочената банкова сметка.</div>
+            <button class="btn btn-primary btn-block" style="max-width:240px;margin-top:16px" onclick="show('dashboard')">Към таблото</button>
+            <a class="link" style="margin-top:14px;font-size:13px" onclick="show('documents')">Виж подписаните документи</a>
+          </div>
+        </section>
+
+        <!-- ============ 2 · NEW LOAN (mini calculator) ============ -->
+        <section class="screen" id="new_loan">
+          <div class="app-header">
+            <a class="brand"><span class="mark">${LOGO}</span><span class="name">PROFI CREDIT<small>Profireal Group</small></span></a>
+            <div class="header-tag">Нова заявка</div>
+          </div>
+          <div class="progress"><i style="width:14%"></i></div>
+          <div class="subbar"><button class="back" onclick="show('dashboard')">${ARROW_L}</button><div class="s-title">Кандидатствай за нов кредит</div></div>
+          <div class="body">
+            <p class="lead">Лимитът ти е персонален — определя се от типа ти клиент в системата (ИРИС). Избери сума и срок в позволения диапазон и продължи.</p>
+
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px">
+                <span class="label" style="margin:0">Сума</span>
+                <span id="nlAmount" style="font-size:24px;font-weight:900;color:var(--pc-red)">1 000 €</span>
+              </div>
+              <div class="slider-wrap">
+                <div class="slider-track"><div class="slider-fill" id="nlFill" style="width:36%"></div></div>
+                <input type="range" class="pc-slider" id="nlRange" min="250" max="2500" step="50" value="1000" oninput="recalc()">
+              </div>
+              <div class="range-ends"><span>250 €</span><span>2 500 €</span></div>
+            </div>
+
+            <label class="label">Месечна вноска и срок</label>
+            <div class="term-cards" id="nlTerms"></div>
+
+            <div class="card" style="margin-top:12px">
+              <div class="kv" style="padding-top:0"><span class="k">Фиксиран ГЛП</span><span class="v">41.60%</span></div>
+              <div class="kv"><span class="k">ГПР</span><span class="v">50.52%</span></div>
+              <div class="kv"><span class="k">Обща дължима сума</span><span class="v" id="nlTotal">—</span></div>
+            </div>
+
+            <button class="btn btn-primary btn-block" onclick="show('new_loan_confirm')">Продължи →</button>
+            <p class="center muted" style="margin-top:10px">Следва преглед на данните ти и предварително одобрение.</p>
+          </div>
+        </section>
+
+        <!-- ============ 2 · NEW LOAN — преглед/потвърждение на данни ============ -->
+        <section class="screen" id="new_loan_confirm">
+          <div class="app-header">
+            <a class="brand"><span class="mark">${LOGO}</span><span class="name">PROFI CREDIT<small>Profireal Group</small></span></a>
+            <div class="header-tag">Преглед на данните</div>
+          </div>
+          <div class="progress"><i style="width:30%"></i></div>
+          <div class="subbar"><button class="back" onclick="show('new_loan')">${ARROW_L}</button><div class="s-title">Преглед и потвърждение</div></div>
+          <div class="body">
+            <p class="lead">Данните ти са попълнени от профила. Прегледай ги, потвърди или коригирай, преди да продължиш.</p>
+
+            <div class="section-h">Лични данни</div>
+            <div class="field">
+              <label class="label">Име, презиме, фамилия</label>
+              <input id="nlName1" class="input" value="Мария" style="margin-bottom:8px">
+              <input id="nlName2" class="input" value="Иванова" style="margin-bottom:8px">
+              <input id="nlName3" class="input" value="Иванова">
+            </div>
+            <div class="field"><label class="label">ЕГН</label><input class="input ro" value="••••••••••" readonly></div>
+            <p class="muted" style="margin-top:-6px">ЕГН не се променя. При смяна на семейно положение може да се наложи да обновиш фамилията си. Промяна на имена или лична карта изисква повторна идентификация (iDenfy).</p>
+
+            <div class="section-h">Документ и адреси</div>
+            <div class="field"><label class="label">Лична карта №</label><input id="nlIdCard" class="input" value="641234567"></div>
+            <div class="field"><label class="label">Настоящ адрес</label><input class="input" value="гр. София, ж.к. Лозенец, ул. Бигла 12"></div>
+            <div class="field"><label class="label">Постоянен адрес</label><input class="input" value="гр. София, ж.к. Лозенец, ул. Бигла 12"></div>
+
+            <div class="section-h">Контакт</div>
+            <div class="field"><label class="label">Мобилен телефон</label><input class="input" inputmode="tel" value="+359 88 900 0001"></div>
+            <div class="field"><label class="label">Имейл</label><input class="input" type="email" value="maria.ivanova@abv.bg"></div>
+
+            <div class="review-emph">
+              <div class="section-h">Доходи · моля, актуализирай</div>
+              <div class="field"><label class="label">Вид доход</label>
+                <select class="input"><option>Трудов договор</option><option>Граждански договор</option><option>Пенсия</option><option>Свободна практика</option></select>
+              </div>
+              <div class="field"><label class="label">Работодател</label><input class="input" value="Техно Софт ЕООД"></div>
+              <div class="field"><label class="label">Нетен месечен доход (€)</label><input class="input" inputmode="numeric" value="1450"></div>
+              <div class="field"><label class="label">Образование</label>
+                <select class="input"><option>Висше</option><option>Средно специално</option><option selected>Средно общо</option><option>Основно</option><option>Начално</option></select>
+              </div>
+              <div class="field"><label class="label">Трудов стаж при настоящ работодател</label>
+                <select class="input"><option>Под 6 месеца</option><option>6 месеца – 1 година</option><option selected>1 – 3 години</option><option>Над 3 години</option></select>
+              </div>
+              <div class="field"><label class="label">Семейно положение</label>
+                <select class="input"><option>Неженен/Неомъжена</option><option selected>Женен/Омъжена</option><option>На съжителство</option><option>Разведен/Разведена</option><option>Вдовец/Вдовица</option></select>
+              </div>
+              <div class="field" style="margin-bottom:0"><label class="label">Деца под 18 г.</label>
+                <select class="input"><option>Без деца</option><option>1 дете</option><option>2 деца</option><option>3+ деца</option></select>
+              </div>
+            </div>
+
+            <button class="consent" onclick="toggleSel(this)"><span class="cbox">${CHECK_SM}</span><span class="ctxt">Потвърждавам, че данните по-горе са верни и актуални.</span></button>
+            <button class="btn btn-primary btn-block" onclick="confirmReview()">Потвърди и продължи →</button>
+          </div>
+        </section>
+
+        <!-- ============ 3 · OBLIGATIONS ============ -->
+        <section class="screen" id="obligations">
+          <div class="app-header">
+            <a class="brand"><span class="mark">${LOGO}</span><span class="name">PROFI CREDIT<small>Profireal Group</small></span></a>
+            <div class="header-right"><button class="icon-btn" onclick="show('profile')">${USER_ICO}</button></div>
+          </div>
+          <div class="subbar"><button class="back" onclick="show('dashboard')">${ARROW_L}</button><div class="s-title">Моите задължения</div></div>
+          <div class="body">
+            <div class="card-plain">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start">
+                <div>
+                  <div class="label" style="margin-bottom:2px">Кредит № 40022266448</div>
+                  <div style="font-weight:900;font-size:14px;color:var(--gray900)">Стандарт Фаст и Флекси</div>
+                </div>
+                <span class="pill-status due">Вноска дължима</span>
+              </div>
+              <div class="progress-loan" style="margin-top:12px"><i style="width:42%"></i></div>
+              <div style="display:flex;justify-content:space-between" class="muted"><span>Изплатени 5 от 12 вноски</span><span>Остатък 412.50 €</span></div>
+            </div>
+
+            <div class="card">
+              <div class="sum-amount" style="border-color:var(--pc-red)">
+                <div class="lbl">Дължима вноска</div>
+                <div class="val">68.75 €</div>
+              </div>
+              <div class="kv"><span class="k">Падеж</span><span class="v">10.07.2026 г.</span></div>
+              <div class="kv"><span class="k">Главница</span><span class="v">52.30 €</span></div>
+              <div class="kv"><span class="k">Лихва</span><span class="v">16.45 €</span></div>
+              <div class="kv"><span class="k">Просрочие</span><span class="v" style="color:var(--green)">Няма</span></div>
+            </div>
+
+            <button class="btn btn-primary btn-block" onclick="show('pay')">Плати вноска · 68.75 €</button>
+            <a class="link center" style="display:block;margin-top:12px;font-size:13px" onclick="show('my_loans')">Виж всички кредити</a>
+          </div>
+        </section>
+
+        <!-- ============ PAY (web POS) ============ -->
+        <section class="screen" id="pay">
+          <div class="app-header">
+            <a class="brand"><span class="mark">${LOGO}</span><span class="name">PROFI CREDIT<small>Profireal Group</small></span></a>
+          </div>
+          <div class="subbar"><button class="back" onclick="show('obligations')">${ARROW_L}</button><div class="s-title">Плащане през web POS</div></div>
+          <div class="body">
+            <div class="card" style="text-align:center">
+              <div class="label" style="margin-bottom:2px">Сума за плащане</div>
+              <div style="font-size:30px;font-weight:900;color:var(--pc-red)">68.75 €</div>
+              <div class="muted" style="margin-top:2px">Кредит № 40022266448 · вноска 6/12</div>
+            </div>
+
+            <div class="field">
+              <label class="label">Номер на карта</label>
+              <input class="input" inputmode="numeric" placeholder="0000 0000 0000 0000" value="4111 1111 1111 1111">
+            </div>
+            <div style="display:flex;gap:10px">
+              <div class="field" style="flex:1"><label class="label">Валидност</label><input class="input" placeholder="ММ/ГГ" value="08/28"></div>
+              <div class="field" style="flex:1"><label class="label">CVV</label><input class="input" inputmode="numeric" placeholder="•••" value="•••"></div>
+            </div>
+            <div class="field"><label class="label">Титуляр</label><input class="input" placeholder="MARIA IVANOVA" value="MARIA IVANOVA"></div>
+
+            <button class="btn btn-primary btn-block" onclick="show('pay_success')">Плати 68.75 €</button>
+            <div class="secure-note">${LOCK_ICO} Сигурно плащане през web POS на банката · 3-D Secure · Visa / Mastercard</div>
+          </div>
+        </section>
+
+        <!-- ============ PAY SUCCESS ============ -->
+        <section class="screen" id="pay_success">
+          <div class="app-header">
+            <a class="brand"><span class="mark">${LOGO}</span><span class="name">PROFI CREDIT<small>Profireal Group</small></span></a>
+          </div>
+          <div class="center-state">
+            <div class="state-ico ok">${CHECK_HUGE}</div>
+            <div class="state-h">Плащането е успешно</div>
+            <div class="state-p">Вноска от <b>68.75 €</b> по кредит № 40022266448 е приета. Разписка е изпратена на имейла ти.</div>
+            <button class="btn btn-primary btn-block" style="max-width:240px;margin-top:16px" onclick="show('obligations')">Към задълженията</button>
+            <a class="link" style="margin-top:14px;font-size:13px" onclick="show('dashboard')">Към таблото</a>
+          </div>
+        </section>
+
+        <!-- ============ 4 · ПОРЪЧИТЕЛСТВО — начало ============ -->
+        <section class="screen" id="guarantor">
+          <div class="app-header">
+            <a class="brand"><span class="mark">${LOGO}</span><span class="name">PROFI CREDIT<small>Profireal Group</small></span></a>
+            <div class="header-right"><button class="icon-btn" onclick="show('profile')">${USER_ICO}</button></div>
+          </div>
+          <div class="subbar"><button class="back" onclick="show('dashboard')">${ARROW_L}</button><div class="s-title">Покана за поръчителство</div></div>
+          <div class="body">
+            <div style="display:flex;gap:10px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:var(--radius-lg);padding:12px 14px;margin-bottom:14px">
+              <span style="color:var(--green);flex-shrink:0;width:20px;height:20px;margin-top:1px">${LOCK_ICO}</span>
+              <span style="font-size:12.5px;color:#166534;line-height:1.45">Отворено от <b>защитен линк за покана</b>. Линкът вече е свързан с конкретния кредит — трябва само да потвърдим, че си ти.</span>
+            </div>
+            <p class="lead">Иван Петров те покани да станеш поръчител по негов кредит в ПРОФИ КРЕДИТ. Процесът отнема няколко минути и завършва с електронен подпис.</p>
+            <div class="steps">
+              <div class="step-li"><span class="step-num">1</span><span class="step-tx"><span class="sh">Потвърди самоличност</span><span class="sd">Код по SMS — за да сме сигурни, че си ти.</span></span></div>
+              <div class="step-li"><span class="step-num">2</span><span class="step-tx"><span class="sh">Потвърди поръчителството</span><span class="sd">Прегледай кредита и приеми ролята на поръчител.</span></span></div>
+              <div class="step-li"><span class="step-num">3</span><span class="step-tx"><span class="sh">Попълни данните си</span><span class="sd">За изготвяне на договора за поръчителство.</span></span></div>
+              <div class="step-li"><span class="step-num">4</span><span class="step-tx"><span class="sh">Идентификация и подпис</span><span class="sd">iDenfy и електронен подпис на документите.</span></span></div>
+            </div>
+            <button class="btn btn-primary btn-block" onclick="show('guar_associate')">Започни →</button>
+          </div>
+          <div class="contact-foot">За контакти: <b>0700 17 011</b></div>
+        </section>
+
+        <!-- ============ ПОРЪЧИТЕЛ — свързване с кредит ============ -->
+        <section class="screen" id="guar_associate">
+          <div class="app-header">
+            <a class="brand"><span class="mark">${LOGO}</span><span class="name">PROFI CREDIT<small>Profireal Group</small></span></a>
+            <div class="header-tag">Поръчителство</div>
+          </div>
+          <div class="progress"><i style="width:20%"></i></div>
+          <div class="subbar"><button class="back" onclick="show('guarantor')">${ARROW_L}</button><div class="s-title">Потвърждение на самоличност</div></div>
+          <div class="body">
+            <p class="lead">Кредитът вече е свързан чрез защитения линк. За сигурност въведи кода, който изпратихме по SMS на телефона ти.</p>
+
+            <div class="card">
+              <div class="kv" style="padding-top:0"><span class="k">Покана от</span><span class="v">Иван Петров</span></div>
+              <div class="kv"><span class="k">Кредит №</span><span class="v">•••• 6449</span></div>
+            </div>
+
+            <label class="label">Код за потвърждение</label>
+            <p class="muted" style="margin:-2px 0 8px">Изпратихме SMS код на телефона ти +359 ••• ••• 001</p>
+            <div class="otp">
+              <div class="box filled">1</div><div class="box filled">2</div><div class="box filled">3</div>
+              <div class="box filled">4</div><div class="box filled">5</div><div class="box filled">6</div>
+            </div>
+            <p class="center muted" style="margin-bottom:16px">Не получи код? <a class="link" style="font-size:12px">Изпрати нов код</a></p>
+
+            <button class="btn btn-primary btn-block" onclick="show('guar_confirm')">Потвърди и продължи →</button>
+            <div class="secure-note">${LOCK_ICO} Защитен линк · еднократен, с изтичащ срок</div>
+          </div>
+        </section>
+
+        <!-- ============ ПОРЪЧИТЕЛ — потвърждение ============ -->
+        <section class="screen" id="guar_confirm">
+          <div class="app-header">
+            <a class="brand"><span class="mark">${LOGO}</span><span class="name">PROFI CREDIT<small>Profireal Group</small></span></a>
+            <div class="header-tag">Поръчителство</div>
+          </div>
+          <div class="progress"><i style="width:35%"></i></div>
+          <div class="subbar"><button class="back" onclick="show('guar_associate')">${ARROW_L}</button><div class="s-title">Потвърди поръчителството</div></div>
+          <div class="body">
+            <div class="center" style="margin-bottom:12px"><span class="pill-status ok">${CHECK_SM} Самоличността е потвърдена</span></div>
+            <div class="card">
+              <div class="kv" style="padding-top:0"><span class="k">Кредитополучател</span><span class="v">Иван Петров</span></div>
+              <div class="kv"><span class="k">Кредит №</span><span class="v">40022266449</span></div>
+              <div class="kv"><span class="k">Сума</span><span class="v">1 500 €</span></div>
+              <div class="kv"><span class="k">Срок</span><span class="v">24 месеца</span></div>
+              <div class="kv"><span class="k">Месечна вноска</span><span class="v">96.60 €</span></div>
+              <div class="kv"><span class="k">Твоята роля</span><span class="v" style="color:var(--pc-red)">Поръчител</span></div>
+            </div>
+            <div class="info-box">
+              <span class="i-ico">${INFO_ICO}</span>
+              <span class="i-txt">Като поръчител поемаш <b>солидарна отговорност</b> за задълженията по кредита, ако кредитополучателят не плаща в срок.</span>
+            </div>
+            <button class="consent" onclick="toggleSel(this)"><span class="cbox">${CHECK_SM}</span><span class="ctxt">Запознат съм и приемам да бъда поръчител по този кредит.</span></button>
+            <button class="btn btn-primary btn-block" onclick="show('guar_data')">Приеми и продължи →</button>
+          </div>
+        </section>
+
+        <!-- ============ ПОРЪЧИТЕЛ — данни ============ -->
+        <section class="screen" id="guar_data">
+          <div class="app-header">
+            <a class="brand"><span class="mark">${LOGO}</span><span class="name">PROFI CREDIT<small>Profireal Group</small></span></a>
+            <div class="header-tag">Поръчителство</div>
+          </div>
+          <div class="progress"><i style="width:55%"></i></div>
+          <div class="subbar"><button class="back" onclick="show('guar_confirm')">${ARROW_L}</button><div class="s-title">Данни на поръчителя</div></div>
+          <div class="body">
+            <p class="lead">Попълни данните си за договора за поръчителство. Оценяваме и твоята кредитоспособност, затова попълни и информацията за доходите.</p>
+
+            <div class="section-h">Лични данни</div>
+            <div class="field"><label class="label">Име, презиме, фамилия</label><input class="input" placeholder="Име" style="margin-bottom:8px"><input class="input" placeholder="Презиме" style="margin-bottom:8px"><input class="input" placeholder="Фамилия"></div>
+            <div class="field"><label class="label">ЕГН</label><input class="input" inputmode="numeric" placeholder="ЕГН"></div>
+            <div class="field"><label class="label">Лична карта №</label><input class="input" placeholder="№ на лична карта"></div>
+
+            <div class="section-h">Адрес и гражданство</div>
+            <div class="field"><label class="label">Настоящ адрес</label><input class="input" placeholder="Град, ж.к./улица, №"></div>
+            <div class="field"><label class="label">Постоянен адрес</label><input class="input" placeholder="Град, ж.к./улица, №"></div>
+            <div class="card" style="margin-bottom:14px">
+              <div class="kv" style="padding-top:0"><span class="k">Български гражданин</span><span class="yn"><label><input type="radio" name="gbg" checked>Да</label><label><input type="radio" name="gbg">Не</label></span></div>
+              <div class="kv"><span class="k">Имам и друго гражданство</span><span class="yn"><label><input type="radio" name="goth">Да</label><label><input type="radio" name="goth" checked>Не</label></span></div>
+            </div>
+
+            <div class="section-h">Доходи</div>
+            <div class="field"><label class="label">Вид доход</label>
+              <select class="input"><option>Трудов договор</option><option>Граждански договор</option><option>Пенсия</option><option>Свободна практика</option></select>
+            </div>
+            <div class="field"><label class="label">Работодател</label><input class="input" placeholder="Компания АД"></div>
+            <div class="field"><label class="label">БУЛСТАТ <span style="font-weight:400;color:var(--gray400)">· по избор</span></label><input class="input" inputmode="numeric" placeholder="ЕИК / БУЛСТАТ"></div>
+            <div class="field"><label class="label">Нетен месечен доход (€)</label><input class="input" inputmode="numeric" placeholder="напр. 1500"></div>
+            <div class="field"><label class="label">Образование</label>
+              <select class="input"><option>Висше</option><option>Средно специално</option><option>Средно общо</option><option>Основно</option><option>Начално</option></select>
+            </div>
+            <div class="field"><label class="label">Трудов стаж при настоящ работодател</label>
+              <select class="input"><option>Под 6 месеца</option><option>6 месеца – 1 година</option><option>1 – 3 години</option><option>Над 3 години</option></select>
+            </div>
+            <div class="field"><label class="label">Семейно положение</label>
+              <select class="input"><option>Неженен/Неомъжена</option><option>Женен/Омъжена</option><option>На съжителство</option><option>Разведен/Разведена</option><option>Вдовец/Вдовица</option></select>
+            </div>
+            <div class="field"><label class="label">Деца под 18 г.</label>
+              <select class="input"><option>Без деца</option><option>1 дете</option><option>2 деца</option><option>3+ деца</option></select>
+            </div>
+
+            <div class="section-h">Контакт</div>
+            <div class="field"><label class="label">Имейл</label><input class="input" type="email" placeholder="name@example.com"></div>
+            <p class="muted" style="margin-top:-6px">Телефонът ти вече е потвърден при стъпката за самоличност.</p>
+
+            <div class="section-h">Декларации</div>
+            <div class="decl">
+              <label class="decl-all"><input type="checkbox" onclick="toggleAllDecl(this)"><span>Избери всички декларации</span></label>
+              <label class="decl-row"><input type="checkbox" class="decl-cb"><span>Запознат/а съм с <a class="link" onclick="openDold()">Информацията и декларацията за обработка на лични данни (ДОЛД)</a>, включително декларацията за верност на данните и декларацията за електронно подписване.</span></label>
+              <label class="decl-row"><input type="checkbox" class="decl-cb"><span>Съгласие за обработка на данните ми за доходите и справка в Централен кредитен регистър (ЦКР) и проверка на здравноосигурителен статус чрез НАП.</span></label>
+              <label class="decl-row"><input type="checkbox" class="decl-cb"><span>Съгласие за проверка на достоверността на данните ми чрез посещения на място, телефонни проверки и допитвания до банки, небанкови финансови институции и работодатели.</span></label>
+              <label class="decl-row"><input type="checkbox" class="decl-cb"><span>Съгласие за предоставяне на личните ми данни на цесионер при прехвърляне на вземания към нов кредитор.</span></label>
+              <label class="decl-row"><input type="checkbox" class="decl-cb"><span>Съгласие за изпращане на маркетингови съобщения на посочените адреси за комуникация (телефон, имейл, пощенски адрес).</span></label>
+            </div>
+
+            <button class="btn btn-primary btn-block" onclick="show('guar_idenfy')">Продължи към идентификация →</button>
+          </div>
+        </section>
+
+        <!-- ============ ПОРЪЧИТЕЛ — идентификация ============ -->
+        <section class="screen" id="guar_idenfy">
+          <div class="app-header">
+            <a class="brand"><span class="mark">${LOGO}</span><span class="name">PROFI CREDIT<small>Profireal Group</small></span></a>
+            <div class="header-tag">Поръчителство</div>
+          </div>
+          <div class="progress"><i style="width:80%"></i></div>
+          <div class="subbar"><button class="back" onclick="show('guar_data')">${ARROW_L}</button><div class="s-title">Идентификация</div></div>
+          <div class="body" style="text-align:center">
+            <div style="width:120px;height:120px;border-radius:20px;background:var(--gray50);border:1px solid var(--gray200);display:flex;align-items:center;justify-content:center;margin:18px auto 16px;color:var(--pc-red)">
+              <span style="width:64px;height:64px;display:block">${IDCARD_ICO}</span>
+            </div>
+            <h2 class="h2" style="text-transform:none;letter-spacing:0">Самоличност с iDenfy</h2>
+            <p class="lead" style="margin-top:8px">Заснеми лична карта и направи кратко селфи. Идентификацията е задължителна за подписване на договора за поръчителство.</p>
+            <button class="btn btn-primary btn-block" onclick="show('guar_sign')">Започни идентификация</button>
+            <div class="secure-note">${LOCK_ICO} Данните се обработват сигурно от лицензиран KYC доставчик</div>
+          </div>
+        </section>
+
+        <!-- ============ ПОРЪЧИТЕЛ — подписване ============ -->
+        <section class="screen" id="guar_sign">
+          <div class="app-header">
+            <a class="brand"><span class="mark">${LOGO}</span><span class="name">PROFI CREDIT<small>Profireal Group</small></span></a>
+          </div>
+          <div class="subbar"><button class="back" onclick="show('guar_idenfy')">${ARROW_L}</button><div class="s-title">Подписване — поръчителство</div></div>
+          <div class="body">
+            <div class="center" style="margin-bottom:12px"><span class="pill-status ok">${CHECK_SM} Идентификацията е успешна</span></div>
+            <p class="lead">Поискай код за подпис — ще го получиш на телефона си — и подпиши документите за поръчителство.</p>
+            <div class="otp">
+              <div class="box filled">1</div><div class="box filled">2</div><div class="box filled">3</div>
+              <div class="box filled">4</div><div class="box filled">5</div><div class="box filled">6</div>
+            </div>
+            <p class="center muted" style="margin-bottom:16px">Не получи код? <a class="link" style="font-size:12px">Поискай нов код</a></p>
+            <label class="label">Документи за подпис</label>
+            <div class="doclist">
+              <div class="docrow">${DOC_ICO}<span class="d-name">Договор за поръчителство</span></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">СЕФ за поръчителя</span></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">Декларация за свързани лица</span></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">Съгласие за обработка на лични данни</span></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">Съгласие за справка в ЦКР</span></div>
+            </div>
+            <button class="btn btn-green btn-block" style="margin-top:14px" onclick="show('guar_success')">Подпиши и завърши</button>
+          </div>
+        </section>
+
+        <!-- ============ ПОРЪЧИТЕЛ — успех ============ -->
+        <section class="screen" id="guar_success">
+          <div class="app-header">
+            <a class="brand"><span class="mark">${LOGO}</span><span class="name">PROFI CREDIT<small>Profireal Group</small></span></a>
+          </div>
+          <div class="center-state">
+            <div class="state-ico ok">${CHECK_HUGE}</div>
+            <div class="state-h">Договорът за поръчителство е подписан</div>
+            <div class="state-p">Благодарим! Уведомихме ПРОФИ КРЕДИТ, че обезпечението по кредит № 40022266449 е осигурено.</div>
+            <button class="btn btn-primary btn-block" style="max-width:240px;margin-top:16px" onclick="show('dashboard')">Към таблото</button>
+            <a class="link" style="margin-top:14px;font-size:13px" onclick="show('documents')">Виж подписаните документи</a>
+          </div>
+        </section>
+
+        <!-- ============ MY LOANS ============ -->
+        <section class="screen" id="my_loans">
+          <div class="app-header">
+            <a class="brand"><span class="mark">${LOGO}</span><span class="name">PROFI CREDIT<small>Profireal Group</small></span></a>
+            <div class="header-right"><button class="icon-btn" onclick="show('profile')">${USER_ICO}</button></div>
+          </div>
+          <div class="subbar"><button class="back" onclick="show('dashboard')">${ARROW_L}</button><div class="s-title">Моите кредити</div></div>
+          <div class="body">
+            <button class="card-plain" style="width:100%;text-align:left;cursor:pointer" onclick="show('obligations')">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div><div style="font-weight:900">№ 40022266448</div><div class="muted">Стандарт Фаст и Флекси · 500 €</div></div>
+                <span class="pill-status due">Активен</span>
+              </div>
+              <div class="progress-loan" style="margin-top:10px"><i style="width:42%"></i></div>
+              <div class="muted">Следваща вноска: 68.75 € на 10.07.2026</div>
+            </button>
+
+            <div class="card-plain">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div><div style="font-weight:900">№ 40022266447</div><div class="muted">Стандарт Фаст и Флекси · 600 €</div></div>
+                <span class="pill-status ok">Изплатен</span>
+              </div>
+            </div>
+            <div class="card-plain">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div><div style="font-weight:900">№ 40022266446</div><div class="muted">Стандарт Фаст и Флекси · 700 €</div></div>
+                <span class="pill-status ok">Изплатен</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ DOCUMENTS ============ -->
+        <section class="screen" id="documents">
+          <div class="app-header">
+            <a class="brand"><span class="mark">${LOGO}</span><span class="name">PROFI CREDIT<small>Profireal Group</small></span></a>
+            <div class="header-right"><button class="icon-btn" onclick="show('profile')">${USER_ICO}</button></div>
+          </div>
+          <div class="subbar"><button class="back" onclick="show('dashboard')">${ARROW_L}</button><div class="s-title">Документи · № 40022266448</div></div>
+          <div class="body">
+            <div class="doclist">
+              <div class="docrow">${DOC_ICO}<span class="d-name">Искане за потребителски кредит</span><button class="btn-xs ghost">Свали</button></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">Договор за потребителски кредит</span><button class="btn-xs ghost">Свали</button></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">Декларация 42</span><button class="btn-xs ghost">Свали</button></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">СЕФ при ДПК</span><button class="btn-xs ghost">Свали</button></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">Декларация 66</span><button class="btn-xs ghost">Свали</button></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">Застрахователен сертификат</span><button class="btn-xs ghost">Свали</button></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">Заявление за застраховане</span><button class="btn-xs ghost">Свали</button></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ PROFILE ============ -->
+        <section class="screen" id="profile">
+          <div class="app-header">
+            <a class="brand"><span class="mark">${LOGO}</span><span class="name">PROFI CREDIT<small>Profireal Group</small></span></a>
+          </div>
+          <div class="subbar"><button class="back" onclick="show('dashboard')">${ARROW_L}</button><div class="s-title">Профил</div></div>
+          <div class="body">
+            <div class="card-plain" style="display:flex;align-items:center;gap:14px">
+              <div class="t-ico" style="background:var(--tint)">${USER_ICO_RED}</div>
+              <div><div style="font-weight:900;font-size:15px">Мария Иванова</div><div class="muted">maria.ivanova@abv.bg</div></div>
+            </div>
+
+            <div class="field"><label class="label">Мобилен телефон</label><input class="input" value="+359 88 900 0001"></div>
+            <div class="field"><label class="label">Адрес за кореспонденция</label><input class="input" value="гр. София, ж.к. Лозенец"></div>
+
+            <button class="btn btn-ghost btn-block" style="margin-bottom:10px" onclick="show('my_loans')">Моите кредити</button>
+            <button class="btn btn-ghost btn-block" style="margin-bottom:10px" onclick="show('documents')">Документи</button>
+            <button class="btn btn-ghost btn-block" style="margin-bottom:10px">Смени парола</button>
+            <button class="btn btn-ghost btn-block" style="margin-bottom:10px">Известия и съгласия</button>
+            <button class="btn btn-primary btn-block" onclick="show('login')">Отписване</button>
+          </div>
+        </section>
+
+      </div>
+      <div class="modal" id="doldModal">
+        <div class="modal-box">
+          <div class="modal-head"><span class="mh-title">Информация и декларация за обработка на лични данни (ДОЛД)</span><button class="mh-x" onclick="closeModal()">×</button></div>
+          <div class="modal-body">ПРОФИ КРЕДИТ България ЕООД — ЕИК 175074752, гр. София, бул. България 49, бл. 53Е, вх. В. Тел.: 0700 17 011, proficredit@proficredit.bg
+
+I. ИНФОРМАЦИЯ И ДЕКЛАРАЦИЯ за обработка на лични данни
+1. Администратор на личните данни: „ПРОФИ КРЕДИТ България" ЕООД.
+2. Длъжностно лице по защита на данните: dataprotection@proficredit.bg.
+3. Обработвани данни: три имена, ЕГН, гражданство, данни от документ за самоличност, снимки и видео с биометрични данни при електронна идентификация, телефони, имейл и пощенски адрес, банкова сметка, IP адрес, кредитна история, образование, семеен и трудов статус, вкл. данни от ТЕЛК/лекарско заключение, ако са предоставени.
+4. Цели и основания: оценка на кредитоспособността (справка в ЦКР и проверка на здравноосигурителен статус чрез НАП); идентификация при кандидатстване и сключване; изпълнение на договора; законен интерес (анализ и управление на риска, ИТ сигурност, събиране на вземания); съгласие (проверка за достоверност, директен маркетинг, цесия).
+5. Получатели: държавни органи (МВР, НОИ, ЦКР, съд, прокуратура), партньори и доставчици на услуги, вкл. iDenfy за електронна идентификация и ЗД „Инстинкт" АД при застраховка.
+6. Трансфер: само в рамките на ЕС при спазване на нормативните правила.
+7. Срок на съхранение: 5 години от предоставянето, съответно от погасяването на кредита.
+8. Права: достъп, копие, коригиране, изтриване, ограничаване, преносимост, възражение срещу директен маркетинг и автоматизирано решение, жалба до КЗЛД и съда.
+
+II. ДЕКЛАРАЦИЯ — верност на данните и съгласие за посочените лица за контакт.
+
+III. ДЕКЛАРАЦИЯ — съгласие за електронно подписване чрез код, изпратен по SMS на посочения телефон; подписът има силата на саморъчен по смисъла на ЗЕДЕУУ.
+
+Запознат съм с наказателната отговорност по чл. 248а и чл. 313 от Наказателния кодекс при предоставяне на неверни данни.</div>
+          <div class="modal-foot"><button class="btn btn-primary btn-block" onclick="closeModal()">Затвори</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ---- icon templates (заместват ${...} плейсхолдърите при зареждане) ----
+  const ICONS = {
+    LOGO: '<img src="proficredit-white.svg" alt="ПРОФИ КРЕДИТ" style="height:28px;width:auto;display:block">',
+    ARROW_R: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+    ARROW_L: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',
+    USER_ICO: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zm0 2c-4 0-7 2-7 5v1h14v-1c0-3-3-5-7-5z"/></svg>',
+    USER_ICO_RED: '<svg viewBox="0 0 24 24" fill="#d51426" style="width:24px;height:24px"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zm0 2c-4 0-7 2-7 5v1h14v-1c0-3-3-5-7-5z"/></svg>',
+    SIGN_ICO: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7a2 2 0 00-3-3l-7 7-1 4 4-1z"/><path d="M5 20h14"/></svg>',
+    PLUS_ICO: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',
+    WALLET_ICO: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="16" cy="14" r="1.3" fill="currentColor"/></svg>',
+    GRID_ICO: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>',
+    DOC_ICO: '<svg class="d-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 16h6"/></svg>',
+    DOC_TILE_ICO: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/></svg>',
+    USER_TILE_ICO: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/></svg>',
+    LOCK_ICO: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>',
+    UPLOAD_ICO: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M8 8l4-4 4 4"/><path d="M5 16v2a2 2 0 002 2h10a2 2 0 002-2v-2"/></svg>',
+    INFO_ICO: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
+    IDCARD_ICO: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.3 16c.5-1.6 1.8-2.4 3.2-2.4s2.7.8 3.2 2.4"/><path d="M14.5 9.5h4.5M14.5 12.5h4.5M14.5 15.5h3"/></svg>',
+    GUAR_ICO: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><circle cx="12" cy="10" r="2"/><path d="M8.6 16c.6-1.6 2-2.5 3.4-2.5s2.8.9 3.4 2.5"/></svg>',
+    CHECK_SM: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M4 12l5 5L20 6"/></svg>',
+    CHECK_BIG: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>',
+    CHECK_HUGE: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>'
+  };
+
+  // Зареди иконите в HTML-а (плейсхолдърите са във вид ${NAME})
+  document.getElementById('screens').innerHTML =
+    document.getElementById('screens').innerHTML.replace(/\$\{(\w+)\}/g, (m, k) => ICONS[k] || m);
+
+  // ---- навигация между екрани ----
+  const ORDER = ['login','register','dashboard','new_loan','new_loan_confirm','approved','collect','idenfy','idenfy_wait','sign_request','sign_enter','sign_progress','sign_success','obligations','pay','pay_success','guarantor','guar_associate','guar_confirm','guar_data','guar_idenfy','guar_sign','guar_success','my_loans','documents','profile'];
+  function show(id){
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    const el = document.getElementById(id);
+    if(el){ el.classList.add('active'); el.scrollTop = 0; }
+    const nav = document.getElementById('nav'); if(nav) nav.value = id;
+    if(id === 'new_loan') recalc();
+    if(id === 'new_loan_confirm') captureReviewBaseline();
+  }
+  function nextScreen(){ const i = ORDER.indexOf(document.getElementById('nav').value); show(ORDER[Math.min(i+1, ORDER.length-1)]); }
+  function prevScreen(){ const i = ORDER.indexOf(document.getElementById('nav').value); show(ORDER[Math.max(i-1, 0)]); }
+
+  // ---- мини-калкулатор (анюитет, ГЛП 41.60% — като реалния loan-app) ----
+  const ANNUAL_RATE = 0.416;
+  function monthly(amount, term){ const r = ANNUAL_RATE/12; return amount*(r*Math.pow(1+r,term))/(Math.pow(1+r,term)-1); }
+  function termsFor(amount){
+    // опростена матрица за съществуващ клиент
+    const all = [12,18,24,36,48];
+    return all; // за прототипа показваме типични срокове
+  }
+  let nlTerm = 24;
+  function recalc(){
+    const range = document.getElementById('nlRange');
+    if(!range) return;
+    const amount = parseInt(range.value,10);
+    const min = parseInt(range.min,10), max = parseInt(range.max,10);
+    document.getElementById('nlFill').style.width = ((amount-min)/(max-min)*100) + '%';
+    document.getElementById('nlAmount').textContent = amount.toLocaleString('bg-BG') + ' €';
+
+    const terms = termsFor(amount);
+    if(!terms.includes(nlTerm)) nlTerm = terms[terms.length-1];
+    const recommended = terms[terms.length-1];
+    const wrap = document.getElementById('nlTerms');
+    wrap.innerHTML = terms.map(t => {
+      const m = monthly(amount,t).toFixed(2);
+      const sel = t===nlTerm ? ' sel' : '';
+      const badge = t===recommended ? '<span class="badge">Ниска вноска</span>' : '';
+      return '<button class="term-card'+sel+'" onclick="pickTerm('+t+')">'+badge+'<span class="ti">'+m+' €</span><span class="tt">'+t+' мес.</span></button>';
+    }).join('');
+
+    const total = (monthly(amount,nlTerm)*nlTerm).toFixed(2);
+    document.getElementById('nlTotal').textContent = total + ' €';
+  }
+  function pickTerm(t){ nlTerm = t; recalc(); }
+
+  // ---- избор на вид обезпечение (радио-карти) ----
+  function pickOpt(el, reveal){
+    el.parentElement.querySelectorAll('.opt').forEach(o => o.classList.remove('sel'));
+    el.classList.add('sel');
+    const gf = document.getElementById('guarFields');
+    if(gf) gf.style.display = (reveal === 'guar') ? 'block' : 'none';
+  }
+  // ---- демо качване на документ ----
+  function markUpload(el){
+    el.classList.add('uploaded');
+    const s = el.querySelector('.u-state');
+    if(s){ s.innerHTML = ICONS.CHECK_SM + ' Качен'; s.style.color = 'var(--green)'; }
+  }
+  // ---- единично съгласие (toggle) ----
+  function toggleSel(el){ el.classList.toggle('sel'); }
+
+  // ---- условна iDenfy логика (нов кредит) ----
+  let needIdenfy = true;            // финализиране → винаги iDenfy
+  let reviewBaseline = null;
+  function setIdenfy(v){ needIdenfy = v; }
+  function captureReviewBaseline(){
+    const g = id => (document.getElementById(id)?.value || '');
+    reviewBaseline = { n1:g('nlName1'), n2:g('nlName2'), n3:g('nlName3'), id:g('nlIdCard') };
+  }
+  function confirmReview(){
+    const g = id => (document.getElementById(id)?.value || '');
+    if(reviewBaseline){
+      needIdenfy = g('nlName1')!==reviewBaseline.n1 || g('nlName2')!==reviewBaseline.n2
+                || g('nlName3')!==reviewBaseline.n3 || g('nlIdCard')!==reviewBaseline.id;
+    }
+    show('approved');
+  }
+  function proceedAfterCollect(){ show(needIdenfy ? 'idenfy' : 'sign_request'); }
+
+  // ---- декларации (избери всички) + ДОЛД модал ----
+  function toggleAllDecl(el){
+    el.closest('.decl').querySelectorAll('.decl-cb').forEach(cb => cb.checked = el.checked);
+  }
+  function openDold(){ document.getElementById('doldModal').classList.add('open'); }
+  function closeModal(){ document.querySelectorAll('.modal').forEach(m => m.classList.remove('open')); }
+
+  // init
+  show('login');
+</script>
+</body>
+</html>
