@@ -378,13 +378,21 @@
     </optgroup>
     <optgroup label="1 · Одобрение → подписване">
       <option value="approved">Одобрен кредит + обезпечение</option>
+      <option value="cancel_confirm">Анулиране — потвърждение</option>
+      <option value="cancel_success">Анулиране — успех</option>
       <option value="collect">Доп. данни и документи</option>
+      <option value="disburse">Получаване на сумата</option>
       <option value="idenfy">Идентификация (iDenfy)</option>
-      <option value="idenfy_wait">Обработка на документи</option>
+      <option value="idenfy_fail">Неуспешна идентификация</option>
+      <option value="idenfy_wait">Обработка на документи (ЛПС1)</option>
+      <option value="approved_final">Окончателно одобрение</option>
       <option value="sign_request">Подписване — поискай код</option>
       <option value="sign_enter">Подписване — въведи код</option>
+      <option value="sign_error">Подписване — грешен код</option>
       <option value="sign_progress">Подписване — документи</option>
+      <option value="sign_processing">Обработка на подписаните (ЛПС2)</option>
       <option value="sign_success">Успешно подписан</option>
+      <option value="sign_fail">Неуспешно подписване → офис</option>
     </optgroup>
     <optgroup label="3 · Задължения + web POS">
       <option value="obligations">Текущи задължения</option>
@@ -396,6 +404,9 @@
       <option value="guar_associate">Потвърждение на самоличност</option>
       <option value="guar_confirm">Потвърди поръчителството</option>
       <option value="guar_data">Данни на поръчителя</option>
+      <option value="guar_review">UW преглед — изчакване</option>
+      <option value="guar_approved">Поръчител — одобрен</option>
+      <option value="guar_rejected">Поръчител — отказан</option>
       <option value="guar_idenfy">Идентификация</option>
       <option value="guar_sign">Подписване — поръчителство</option>
       <option value="guar_success">Успешно поръчителство</option>
@@ -580,7 +591,35 @@
             </div>
 
             <button class="btn btn-primary btn-block" style="margin-top:6px" onclick="show('collect')">Продължи →</button>
-            <button class="btn btn-ghost btn-block" style="margin-top:10px" onclick="show('dashboard')">Анулирай заявката</button>
+            <button class="btn btn-ghost btn-block" style="margin-top:10px" onclick="show('cancel_confirm')">Анулирай заявката</button>
+          </div>
+        </section>
+
+        <!-- ============ CANCEL — потвърждение ============ -->
+        <section class="screen" id="cancel_confirm">
+          <div class="app-header">
+            <a class="brand"><span class="mark">${LOGO}</span><span class="name">PROFI CREDIT<small>Profireal Group</small></span></a>
+            <div class="header-right"><button class="icon-btn" onclick="show('profile')">${USER_ICO}</button></div>
+          </div>
+          <div class="center-state">
+            <div class="state-ico warn">${XCIRC_ICO}</div>
+            <div class="state-h">Анулиране на заявка</div>
+            <div class="state-p">При избор на „Потвърди“ искането ти за кредит ще бъде прекратено. Това действие е необратимо.</div>
+            <button class="btn btn-primary btn-block" style="max-width:260px;margin-top:16px" onclick="show('cancel_success')">Потвърди анулирането</button>
+            <button class="btn btn-ghost btn-block" style="max-width:260px;margin-top:10px" onclick="show('approved')">Откажи</button>
+          </div>
+        </section>
+
+        <!-- ============ CANCEL — успех ============ -->
+        <section class="screen" id="cancel_success">
+          <div class="app-header">
+            <a class="brand"><span class="mark">${LOGO}</span><span class="name">PROFI CREDIT<small>Profireal Group</small></span></a>
+          </div>
+          <div class="center-state">
+            <div class="state-ico ok">${CHECK_HUGE}</div>
+            <div class="state-h">Успешно анулирана заявка</div>
+            <div class="state-p">Искането ти за кредит беше прекратено.</div>
+            <button class="btn btn-primary btn-block" style="max-width:240px;margin-top:16px" onclick="show('dashboard')">Към таблото</button>
           </div>
         </section>
 
@@ -615,6 +654,33 @@
           </div>
         </section>
 
+        <!-- ============ DISBURSE — получаване на сумата ============ -->
+        <section class="screen" id="disburse">
+          <div class="app-header">
+            <a class="brand"><span class="mark">${LOGO}</span><span class="name">PROFI CREDIT<small>Profireal Group</small></span></a>
+            <div class="header-tag">Преди идентификация</div>
+          </div>
+          <div class="progress"><i style="width:65%"></i></div>
+          <div class="subbar"><button class="back" onclick="show('collect')">${ARROW_L}</button><div class="s-title">Получаване на сумата</div></div>
+          <div class="body">
+            <p class="lead">Избери удобен за теб начин, по който да получиш одобрената сума.</p>
+
+            <label class="label">Начин на получаване</label>
+            <button class="opt" onclick="pickDisb(this,'bank')"><span class="radio"></span><span class="o-txt">По банков път</span></button>
+            <div id="disbBank" style="display:none">
+              <div class="field"><label class="label">IBAN</label><input id="disbIban" class="input" inputmode="text" placeholder="BG00 XXXX 0000 0000 0000 00" oninput="checkIban(this)"></div>
+              <p id="disbIbanErr" style="display:none;color:var(--pc-red);font-size:12px;font-weight:600;margin-top:-4px">Грешен или непълен IBAN</p>
+            </div>
+            <button class="opt" onclick="pickDisb(this,'easypay')"><span class="radio"></span><span class="o-txt">Каса на EasyPay</span><span style="margin-left:auto;font-size:10px;font-weight:800;color:#fff;background:#1d4ed8;padding:2px 7px;border-radius:4px">EasyPay</span></button>
+            <div id="disbEasypayBlocked" class="info-box" style="display:none;background:#fef3c7;border-color:#fde68a">
+              <span class="i-ico" style="color:#92400e">${INFO_ICO}</span>
+              <span class="i-txt" style="color:#92400e">За тази сума получаване в брой през EasyPay не е допустимо. Моля, избери получаване по банков път.</span>
+            </div>
+
+            <button class="btn btn-primary btn-block" style="margin-top:10px" onclick="proceedAfterDisburse()">Продължи →</button>
+          </div>
+        </section>
+
         <!-- ============ IDENFY — идентификация ============ -->
         <section class="screen" id="idenfy">
           <div class="app-header">
@@ -643,8 +709,53 @@
             <div class="spinner"></div>
             <div class="state-h" style="margin-top:14px">Разглеждаме документите ти</div>
             <div class="state-p">Това може да отнеме до 20 минути. Ще те уведомим чрез SMS, когато сме готови.</div>
-            <button class="btn btn-primary btn-block" style="max-width:240px;margin-top:18px" onclick="show('sign_request')">Премини към подписване →</button>
+            <button class="btn btn-primary btn-block" style="max-width:240px;margin-top:18px" onclick="show('approved_final')">Премини към подписване →</button>
             <div class="muted" style="margin-top:8px">демо · в реалния поток продължава автоматично</div>
+          </div>
+        </section>
+
+        <!-- ============ 1 · FINAL APPROVAL — окончателно одобрение ============ -->
+        <section class="screen" id="approved_final">
+          <div class="app-header">
+            <a class="brand"><span class="mark">${LOGO}</span><span class="name">PROFI CREDIT<small>Profireal Group</small></span></a>
+            <div class="header-right"><button class="icon-btn" onclick="show('profile')">${USER_ICO}</button></div>
+          </div>
+          <div class="progress"><i style="width:90%"></i></div>
+          <div class="subbar"><button class="back" onclick="show('idenfy_wait')">${ARROW_L}</button><div class="s-title">Окончателно одобрение</div></div>
+          <div class="body">
+            <div class="center" style="margin-bottom:14px">
+              <span class="pill-status ok">${CHECK_SM} Окончателно одобрен</span>
+            </div>
+            <p class="lead center">Всички документи са готови за подпис. Премини към подписване.</p>
+
+            <div class="card">
+              <div class="sum-amount">
+                <div class="lbl">Сума</div>
+                <div class="val">500 €</div>
+              </div>
+              <div class="kv"><span class="k">Месечна вноска</span><span class="v">32.20 €</span></div>
+              <div class="kv"><span class="k">Срок</span><span class="v">18 месеца</span></div>
+              <div class="kv"><span class="k">Фиксиран ГЛП</span><span class="v">41.60%</span></div>
+              <div class="kv"><span class="k">ГПР</span><span class="v">50.52%</span></div>
+              <div class="kv"><span class="k">Застраховка</span><span class="v">Да</span></div>
+            </div>
+
+            <button class="btn btn-primary btn-block" style="margin-top:6px" onclick="show('sign_request')">Премини към подписване →</button>
+            <button class="btn btn-ghost btn-block" style="margin-top:10px" onclick="show('cancel_confirm')">Анулирай заявката</button>
+          </div>
+        </section>
+
+        <!-- ============ IDENFY — неуспешна идентификация ============ -->
+        <section class="screen" id="idenfy_fail">
+          <div class="app-header">
+            <a class="brand"><span class="mark">${LOGO}</span><span class="name">PROFI CREDIT<small>Profireal Group</small></span></a>
+          </div>
+          <div class="center-state">
+            <div class="state-ico warn">${IDCARD_ICO}</div>
+            <div class="state-h">Неуспешна идентификация</div>
+            <div class="state-p">Не успяхме да потвърдим самоличността ти. Посети офис или се свържи с оператор, за да продължиш.</div>
+            <button class="btn btn-primary btn-block" style="max-width:240px;margin-top:16px" onclick="show('idenfy')">Опитай отново</button>
+            <div class="muted" style="margin-top:14px">За контакти: <b>0700 17 011</b></div>
           </div>
         </section>
 
@@ -689,25 +800,59 @@
           </div>
         </section>
 
-        <!-- ============ SIGN — PROGRESS ============ -->
+        <!-- ============ SIGN — ГРЕШЕН КОД ============ -->
+        <section class="screen" id="sign_error">
+          <div class="app-header">
+            <a class="brand"><span class="mark">${LOGO}</span><span class="name">PROFI CREDIT<small>Profireal Group</small></span></a>
+          </div>
+          <div class="subbar"><button class="back" onclick="show('sign_request')">${ARROW_L}</button><div class="s-title">Подписване на документи</div></div>
+          <div class="body">
+            <p class="lead center">Въведи получения код за подпис</p>
+            <div class="otp">
+              <div class="box filled" style="border-color:var(--pc-red);color:var(--pc-red)">1</div><div class="box filled" style="border-color:var(--pc-red);color:var(--pc-red)">2</div><div class="box filled" style="border-color:var(--pc-red);color:var(--pc-red)">3</div>
+              <div class="box filled" style="border-color:var(--pc-red);color:var(--pc-red)">4</div><div class="box filled" style="border-color:var(--pc-red);color:var(--pc-red)">5</div><div class="box filled" style="border-color:var(--pc-red);color:var(--pc-red)">6</div>
+            </div>
+            <p class="center" style="color:var(--pc-red);font-size:13px;font-weight:700;margin:6px 0 4px">Въведеният код е грешен или непълен</p>
+            <p class="center muted" style="margin-bottom:16px">Не получи код? <a class="link" style="font-size:12px" onclick="show('sign_enter')">Поискай нов код</a></p>
+            <button class="btn btn-green btn-block" onclick="show('sign_progress')">Потвърди и подпиши</button>
+            <div class="secure-note">${LOCK_ICO} Сесията за подписване изтича след 00:28 мин</div>
+          </div>
+        </section>
+
+        <!-- ============ SIGN — ПОДПИС ПО ДОКУМЕНТ ============ -->
         <section class="screen" id="sign_progress">
           <div class="app-header">
             <a class="brand"><span class="mark">${LOGO}</span><span class="name">PROFI CREDIT<small>Profireal Group</small></span></a>
           </div>
           <div class="subbar"><button class="back" onclick="show('sign_enter')">${ARROW_L}</button><div class="s-title">Подписване на документи</div></div>
           <div class="body">
-            <div class="center" style="margin-bottom:12px"><span class="pill-status ok">${CHECK_SM} Кодът е потвърден</span></div>
-            <p class="lead">Документите се подписват автоматично с потвърдения код. Остават <b>2 от 7</b>.</p>
-            <div class="doclist">
-              <div class="docrow">${DOC_ICO}<span class="d-name">Искане за потребителски кредит</span><span class="d-act check-ok">${CHECK_BIG}</span></div>
-              <div class="docrow">${DOC_ICO}<span class="d-name">Договор за потребителски кредит</span><span class="d-act check-ok">${CHECK_BIG}</span></div>
-              <div class="docrow">${DOC_ICO}<span class="d-name">Декларация 42</span><span class="d-act check-ok">${CHECK_BIG}</span></div>
-              <div class="docrow">${DOC_ICO}<span class="d-name">СЕФ при ДПК</span><span class="d-act check-ok">${CHECK_BIG}</span></div>
-              <div class="docrow">${DOC_ICO}<span class="d-name">Декларация 66</span><span class="d-act check-ok">${CHECK_BIG}</span></div>
-              <div class="docrow">${DOC_ICO}<span class="d-name">Застрахователен сертификат</span><span class="d-act"><span class="spinner" style="width:18px;height:18px;border-width:3px"></span></span></div>
-              <div class="docrow">${DOC_ICO}<span class="d-name">Заявление за застраховане</span><span class="d-act"><span class="spinner" style="width:18px;height:18px;border-width:3px"></span></span></div>
+            <div class="center" style="margin-bottom:10px"><span class="pill-status ok">${CHECK_SM} Кодът е потвърден</span></div>
+            <p class="lead">Подпиши всеки документ. <span id="signRemaining" data-sign-remaining="signDocList" style="font-weight:800;color:var(--pc-red)">Остават 7 от 7 документа</span></p>
+            <div class="doclist" id="signDocList">
+              <div class="docrow">${DOC_ICO}<span class="d-name">Искане за потребителски кредит</span><span class="d-act"><button class="btn-xs" onclick="signDoc(this)">Подпиши</button></span></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">Договор за потребителски кредит</span><span class="d-act"><button class="btn-xs" onclick="signDoc(this)">Подпиши</button></span></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">Декларация 42</span><span class="d-act"><button class="btn-xs" onclick="signDoc(this)">Подпиши</button></span></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">СЕФ при ДПК</span><span class="d-act"><button class="btn-xs" onclick="signDoc(this)">Подпиши</button></span></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">Декларация 66</span><span class="d-act"><button class="btn-xs" onclick="signDoc(this)">Подпиши</button></span></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">Застрахователен сертификат</span><span class="d-act"><button class="btn-xs" onclick="signDoc(this)">Подпиши</button></span></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">Заявление за застраховане</span><span class="d-act"><button class="btn-xs" onclick="signDoc(this)">Подпиши</button></span></div>
             </div>
-            <button class="btn btn-primary btn-block" style="margin-top:16px" onclick="show('sign_success')">Приключи подписването</button>
+            <button class="btn btn-primary btn-block" id="signFinishBtn" data-sign-finish="signDocList" style="margin-top:16px;opacity:.5;pointer-events:none" onclick="show('sign_processing')">Завърши</button>
+            <div class="secure-note">${LOCK_ICO} Сесията за подписване изтича след 00:28 мин</div>
+          </div>
+        </section>
+
+        <!-- ============ SIGN — ОБРАБОТКА (ЛПС2) ============ -->
+        <section class="screen" id="sign_processing">
+          <div class="app-header">
+            <a class="brand"><span class="mark">${LOGO}</span><span class="name">PROFI CREDIT<small>Profireal Group</small></span></a>
+          </div>
+          <div class="center-state">
+            <div class="spinner"></div>
+            <div class="state-h" style="margin-top:14px">Обработваме подписаните документи</div>
+            <div class="state-p">Това може да отнеме до 2 минути.</div>
+            <button class="btn btn-primary btn-block" style="max-width:240px;margin-top:18px" onclick="show('sign_success')">Продължи →</button>
+            <div class="muted" style="margin-top:8px">демо · в реалния поток продължава автоматично</div>
           </div>
         </section>
 
@@ -722,6 +867,20 @@
             <div class="state-p">Кредитът е изпратен за изплащане. Сумата ще постъпи по посочената банкова сметка.</div>
             <button class="btn btn-primary btn-block" style="max-width:240px;margin-top:16px" onclick="show('dashboard')">Към таблото</button>
             <a class="link" style="margin-top:14px;font-size:13px" onclick="show('documents')">Виж подписаните документи</a>
+          </div>
+        </section>
+
+        <!-- ============ SIGN — НЕУСПЕШНО ПОДПИСВАНЕ ============ -->
+        <section class="screen" id="sign_fail">
+          <div class="app-header">
+            <a class="brand"><span class="mark">${LOGO}</span><span class="name">PROFI CREDIT<small>Profireal Group</small></span></a>
+          </div>
+          <div class="center-state">
+            <div class="state-ico warn">${OFFICE_ICO}</div>
+            <div class="state-h">Неуспешно подписани документи</div>
+            <div class="state-p">За подписване на твоите документи, моля посети офис на ProfiCredit.</div>
+            <button class="btn btn-primary btn-block" style="max-width:240px;margin-top:16px" onclick="show('dashboard')">Към таблото</button>
+            <div class="muted" style="margin-top:14px">За контакти: <b>0700 17 011</b></div>
           </div>
         </section>
 
@@ -1020,6 +1179,13 @@
               <select class="input"><option>Без деца</option><option>1 дете</option><option>2 деца</option><option>3+ деца</option></select>
             </div>
 
+            <label class="label">Документ за доход</label>
+            <button class="upload" onclick="markUpload(this)">
+              <span class="u-ico">${UPLOAD_ICO}</span>
+              <span class="u-txt"><span class="u-h">Документ за доход</span><span class="u-d">Служебна бележка, платежна ведомост или банково извлечение · PDF/JPG</span></span>
+              <span class="u-state">Качи</span>
+            </button>
+
             <div class="section-h">Контакт</div>
             <div class="field"><label class="label">Имейл</label><input class="input" type="email" placeholder="name@example.com"></div>
             <p class="muted" style="margin-top:-6px">Телефонът ти вече е потвърден при стъпката за самоличност.</p>
@@ -1034,7 +1200,51 @@
               <label class="decl-row"><input type="checkbox" class="decl-cb"><span>Съгласие за изпращане на маркетингови съобщения на посочените адреси за комуникация (телефон, имейл, пощенски адрес).</span></label>
             </div>
 
-            <button class="btn btn-primary btn-block" onclick="show('guar_idenfy')">Продължи към идентификация →</button>
+            <button class="btn btn-primary btn-block" onclick="show('guar_review')">Изпрати за одобрение →</button>
+          </div>
+        </section>
+
+        <!-- ============ ПОРЪЧИТЕЛ — UW преглед (изчакване) ============ -->
+        <section class="screen" id="guar_review">
+          <div class="app-header">
+            <a class="brand"><span class="mark">${LOGO}</span><span class="name">PROFI CREDIT<small>Profireal Group</small></span></a>
+            <div class="header-tag">Поръчителство</div>
+          </div>
+          <div class="center-state">
+            <div class="spinner"></div>
+            <div class="state-h" style="margin-top:14px">Разглеждаме данните на поръчителя</div>
+            <div class="state-p">Оценяваме кредитоспособността. Това може да отнеме до 20 минути — ще те уведомим чрез SMS за решението.</div>
+            <button class="btn btn-primary btn-block" style="max-width:240px;margin-top:18px" onclick="show('guar_approved')">Виж решението →</button>
+            <a class="link" style="margin-top:12px;font-size:12px" onclick="show('guar_rejected')">демо · виж отказан сценарий</a>
+          </div>
+        </section>
+
+        <!-- ============ ПОРЪЧИТЕЛ — одобрен ============ -->
+        <section class="screen" id="guar_approved">
+          <div class="app-header">
+            <a class="brand"><span class="mark">${LOGO}</span><span class="name">PROFI CREDIT<small>Profireal Group</small></span></a>
+            <div class="header-tag">Поръчителство</div>
+          </div>
+          <div class="center-state">
+            <div class="state-ico ok">${CHECK_HUGE}</div>
+            <div class="state-h">Поръчителят е одобрен</div>
+            <div class="state-p">Кредитоспособността е потвърдена. Продължи към идентификация, за да подпишеш договора за поръчителство.</div>
+            <button class="btn btn-primary btn-block" style="max-width:260px;margin-top:16px" onclick="show('guar_idenfy')">Продължи към идентификация →</button>
+          </div>
+        </section>
+
+        <!-- ============ ПОРЪЧИТЕЛ — отказан ============ -->
+        <section class="screen" id="guar_rejected">
+          <div class="app-header">
+            <a class="brand"><span class="mark">${LOGO}</span><span class="name">PROFI CREDIT<small>Profireal Group</small></span></a>
+            <div class="header-tag">Поръчителство</div>
+          </div>
+          <div class="center-state">
+            <div class="state-ico warn">${XCIRC_ICO}</div>
+            <div class="state-h">Поръчителството е отказано</div>
+            <div class="state-p">За съжаление не можем да одобрим това лице за поръчител. Кредитополучателят може да избере друг поръчител или друг вид обезпечение.</div>
+            <button class="btn btn-primary btn-block" style="max-width:260px;margin-top:16px" onclick="show('guarantor')">Затвори</button>
+            <div class="muted" style="margin-top:14px">За контакти: <b>0700 17 011</b></div>
           </div>
         </section>
 
@@ -1045,7 +1255,7 @@
             <div class="header-tag">Поръчителство</div>
           </div>
           <div class="progress"><i style="width:80%"></i></div>
-          <div class="subbar"><button class="back" onclick="show('guar_data')">${ARROW_L}</button><div class="s-title">Идентификация</div></div>
+          <div class="subbar"><button class="back" onclick="show('guar_approved')">${ARROW_L}</button><div class="s-title">Идентификация</div></div>
           <div class="body" style="text-align:center">
             <div style="width:120px;height:120px;border-radius:20px;background:var(--gray50);border:1px solid var(--gray200);display:flex;align-items:center;justify-content:center;margin:18px auto 16px;color:var(--pc-red)">
               <span style="width:64px;height:64px;display:block">${IDCARD_ICO}</span>
@@ -1071,15 +1281,16 @@
               <div class="box filled">4</div><div class="box filled">5</div><div class="box filled">6</div>
             </div>
             <p class="center muted" style="margin-bottom:16px">Не получи код? <a class="link" style="font-size:12px">Поискай нов код</a></p>
-            <label class="label">Документи за подпис</label>
-            <div class="doclist">
-              <div class="docrow">${DOC_ICO}<span class="d-name">Договор за поръчителство</span></div>
-              <div class="docrow">${DOC_ICO}<span class="d-name">СЕФ за поръчителя</span></div>
-              <div class="docrow">${DOC_ICO}<span class="d-name">Декларация за свързани лица</span></div>
-              <div class="docrow">${DOC_ICO}<span class="d-name">Съгласие за обработка на лични данни</span></div>
-              <div class="docrow">${DOC_ICO}<span class="d-name">Съгласие за справка в ЦКР</span></div>
+            <label class="label">Документи за подпис. <span data-sign-remaining="guarSignDocList" style="font-weight:800;color:var(--pc-red)">Остават 5 от 5 документа</span></label>
+            <div class="doclist" id="guarSignDocList">
+              <div class="docrow">${DOC_ICO}<span class="d-name">Договор за поръчителство</span><span class="d-act"><button class="btn-xs" onclick="signDoc(this)">Подпиши</button></span></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">СЕФ за поръчителя</span><span class="d-act"><button class="btn-xs" onclick="signDoc(this)">Подпиши</button></span></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">Декларация за свързани лица</span><span class="d-act"><button class="btn-xs" onclick="signDoc(this)">Подпиши</button></span></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">Съгласие за обработка на лични данни</span><span class="d-act"><button class="btn-xs" onclick="signDoc(this)">Подпиши</button></span></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">Съгласие за справка в ЦКР</span><span class="d-act"><button class="btn-xs" onclick="signDoc(this)">Подпиши</button></span></div>
             </div>
-            <button class="btn btn-green btn-block" style="margin-top:14px" onclick="show('guar_success')">Подпиши и завърши</button>
+            <button class="btn btn-green btn-block" data-sign-finish="guarSignDocList" style="margin-top:14px;opacity:.5;pointer-events:none" onclick="show('guar_success')">Подпиши и завърши</button>
+            <div class="secure-note">${LOCK_ICO} Сесията за подписване изтича след 00:28 мин</div>
           </div>
         </section>
 
@@ -1218,6 +1429,8 @@ III. ДЕКЛАРАЦИЯ — съгласие за електронно под�
     LOCK_ICO: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>',
     UPLOAD_ICO: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M8 8l4-4 4 4"/><path d="M5 16v2a2 2 0 002 2h10a2 2 0 002-2v-2"/></svg>',
     INFO_ICO: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
+    OFFICE_ICO: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a1 1 0 011-1h9a1 1 0 011 1v16"/><path d="M15 9h4a1 1 0 011 1v11"/><path d="M3 21h18"/><path d="M7.5 8h1M11 8h1M7.5 12h1M11 12h1M7.5 16h1M11 16h1"/></svg>',
+    XCIRC_ICO: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg>',
     IDCARD_ICO: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.3 16c.5-1.6 1.8-2.4 3.2-2.4s2.7.8 3.2 2.4"/><path d="M14.5 9.5h4.5M14.5 12.5h4.5M14.5 15.5h3"/></svg>',
     GUAR_ICO: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><circle cx="12" cy="10" r="2"/><path d="M8.6 16c.6-1.6 2-2.5 3.4-2.5s2.8.9 3.4 2.5"/></svg>',
     CHECK_SM: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M4 12l5 5L20 6"/></svg>',
@@ -1230,7 +1443,7 @@ III. ДЕКЛАРАЦИЯ — съгласие за електронно под�
     document.getElementById('screens').innerHTML.replace(/\$\{(\w+)\}/g, (m, k) => ICONS[k] || m);
 
   // ---- навигация между екрани ----
-  const ORDER = ['login','register','dashboard','new_loan','new_loan_confirm','approved','collect','idenfy','idenfy_wait','sign_request','sign_enter','sign_progress','sign_success','obligations','pay','pay_success','guarantor','guar_associate','guar_confirm','guar_data','guar_idenfy','guar_sign','guar_success','my_loans','documents','profile'];
+  const ORDER = ['login','register','dashboard','new_loan','new_loan_confirm','approved','cancel_confirm','cancel_success','collect','disburse','idenfy','idenfy_fail','idenfy_wait','approved_final','sign_request','sign_enter','sign_error','sign_progress','sign_processing','sign_success','sign_fail','obligations','pay','pay_success','guarantor','guar_associate','guar_confirm','guar_data','guar_review','guar_approved','guar_rejected','guar_idenfy','guar_sign','guar_success','my_loans','documents','profile'];
   function show(id){
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     const el = document.getElementById(id);
@@ -1238,6 +1451,8 @@ III. ДЕКЛАРАЦИЯ — съгласие за електронно под�
     const nav = document.getElementById('nav'); if(nav) nav.value = id;
     if(id === 'new_loan') recalc();
     if(id === 'new_loan_confirm') captureReviewBaseline();
+    if(id === 'sign_progress') resetSignList('signDocList');
+    if(id === 'guar_sign') resetSignList('guarSignDocList');
   }
   function nextScreen(){ const i = ORDER.indexOf(document.getElementById('nav').value); show(ORDER[Math.min(i+1, ORDER.length-1)]); }
   function prevScreen(){ const i = ORDER.indexOf(document.getElementById('nav').value); show(ORDER[Math.max(i-1, 0)]); }
@@ -1307,7 +1522,49 @@ III. ДЕКЛАРАЦИЯ — съгласие за електронно под�
     }
     show('approved');
   }
-  function proceedAfterCollect(){ show(needIdenfy ? 'idenfy' : 'sign_request'); }
+  function proceedAfterCollect(){ show('disburse'); }
+  function proceedAfterDisburse(){ show(needIdenfy ? 'idenfy' : 'sign_request'); }
+  function pickDisb(el, kind){
+    el.parentElement.querySelectorAll('.opt').forEach(o => o.classList.remove('sel'));
+    el.classList.add('sel');
+    const bank = document.getElementById('disbBank');
+    const blocked = document.getElementById('disbEasypayBlocked');
+    if(bank) bank.style.display = (kind === 'bank') ? 'block' : 'none';
+    if(blocked) blocked.style.display = (kind === 'easypay') ? 'flex' : 'none';
+  }
+  function checkIban(el){
+    const v = el.value.replace(/\s/g,'').toUpperCase();
+    const ok = /^BG\d{2}[A-Z]{4}\d{6}[A-Z0-9]{8}$/.test(v);
+    const err = document.getElementById('disbIbanErr');
+    if(err) err.style.display = (v.length > 0 && !ok) ? 'block' : 'none';
+  }
+
+  // ---- подпис по документ (общо за клиент и поръчител) ----
+  function signDoc(btn){
+    const act = btn.closest('.d-act');
+    act.classList.add('check-ok');
+    act.innerHTML = ICONS.CHECK_BIG;
+    updateSignState(btn.closest('.doclist'));
+  }
+  function updateSignState(list){
+    if(!list) return;
+    const total = list.querySelectorAll('.docrow').length;
+    const signed = list.querySelectorAll('.d-act.check-ok').length;
+    const rem = total - signed;
+    const c = document.querySelector('[data-sign-remaining="' + list.id + '"]');
+    if(c) c.textContent = rem > 0 ? ('Остават ' + rem + ' от ' + total + ' документа') : 'Всички документи са подписани';
+    const f = document.querySelector('[data-sign-finish="' + list.id + '"]');
+    if(f){ const on = rem === 0; f.style.opacity = on ? '1' : '.5'; f.style.pointerEvents = on ? 'auto' : 'none'; }
+  }
+  function resetSignList(listId){
+    const list = document.getElementById(listId);
+    if(!list) return;
+    list.querySelectorAll('.docrow .d-act').forEach(a => {
+      a.classList.remove('check-ok');
+      a.innerHTML = '<button class="btn-xs" onclick="signDoc(this)">Подпиши</button>';
+    });
+    updateSignState(list);
+  }
 
   // ---- декларации (избери всички) + ДОЛД модал ----
   function toggleAllDecl(el){
