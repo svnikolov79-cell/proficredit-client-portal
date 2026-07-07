@@ -398,11 +398,13 @@
       <option value="obligations">Текущи задължения</option>
       <option value="pay">Плащане през web POS</option>
       <option value="pay_success">Успешно плащане</option>
+      <option value="pay_fail">Неуспешно плащане</option>
     </optgroup>
     <optgroup label="4 · Поръчителство">
       <option value="guarantor">Поръчителство — начало</option>
       <option value="guar_associate">Потвърждение на самоличност</option>
       <option value="guar_confirm">Потвърди поръчителството</option>
+      <option value="guar_declined">Поръчителят отказа (негов екран)</option>
       <option value="guar_data">Данни на поръчителя</option>
       <option value="guar_review">UW преглед — изчакване</option>
       <option value="guar_approved">Поръчител — одобрен</option>
@@ -410,6 +412,7 @@
       <option value="guar_idenfy">Идентификация</option>
       <option value="guar_sign">Подписване — поръчителство</option>
       <option value="guar_success">Успешно поръчителство</option>
+      <option value="guar_status">Статус при клиента — чака поръчител</option>
     </optgroup>
     <optgroup label="Профил и записи">
       <option value="my_loans">Моите кредити</option>
@@ -555,6 +558,7 @@
           <div class="body">
             <div class="center" style="margin-bottom:14px">
               <span class="pill-status warn">${INFO_ICO} Предварително одобрен</span>
+              <div class="muted" style="margin-top:6px;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase">Стъпка 1 от 5 · Одобрение</div>
             </div>
             <p class="lead center">Прегледай одобрените параметри. След няколко стъпки ще преминеш към подписване.</p>
 
@@ -627,7 +631,7 @@
         <section class="screen" id="collect">
           <div class="app-header">
             <a class="brand"><span class="mark">${LOGO}</span><span class="name">PROFI CREDIT<small>Profireal Group</small></span></a>
-            <div class="header-tag">Преди идентификация</div>
+            <div class="header-tag">Стъпка 2 от 5 · Данни и документи</div>
           </div>
           <div class="progress"><i style="width:55%"></i></div>
           <div class="subbar"><button class="back" onclick="show('approved')">${ARROW_L}</button><div class="s-title">Допълнителни данни</div></div>
@@ -658,7 +662,7 @@
         <section class="screen" id="disburse">
           <div class="app-header">
             <a class="brand"><span class="mark">${LOGO}</span><span class="name">PROFI CREDIT<small>Profireal Group</small></span></a>
-            <div class="header-tag">Преди идентификация</div>
+            <div class="header-tag">Стъпка 3 от 5 · Получаване на сумата</div>
           </div>
           <div class="progress"><i style="width:65%"></i></div>
           <div class="subbar"><button class="back" onclick="show('collect')">${ARROW_L}</button><div class="s-title">Получаване на сумата</div></div>
@@ -685,16 +689,17 @@
         <section class="screen" id="idenfy">
           <div class="app-header">
             <a class="brand"><span class="mark">${LOGO}</span><span class="name">PROFI CREDIT<small>Profireal Group</small></span></a>
-            <div class="header-tag">Идентификация</div>
+            <div class="header-tag">Стъпка 4 от 5 · Идентификация</div>
           </div>
           <div class="progress"><i style="width:75%"></i></div>
-          <div class="subbar"><button class="back" onclick="show('collect')">${ARROW_L}</button><div class="s-title">Идентификация</div></div>
+          <div class="subbar"><button class="back" onclick="show('disburse')">${ARROW_L}</button><div class="s-title">Идентификация</div></div>
           <div class="body" style="text-align:center">
             <div style="width:120px;height:120px;border-radius:20px;background:var(--gray50);border:1px solid var(--gray200);display:flex;align-items:center;justify-content:center;margin:18px auto 16px;color:var(--pc-red)">
               <span style="width:64px;height:64px;display:block">${IDCARD_ICO}</span>
             </div>
             <h2 class="h2" style="text-transform:none;letter-spacing:0">Самоличност с iDenfy</h2>
             <p class="lead" style="margin-top:8px">Ще те пренасочим към iDenfy за заснемане на лична карта и кратко селфи (liveness). Това отнема около минута.</p>
+            <button class="consent" style="text-align:left;margin-bottom:12px" onclick="toggleSel(this)"><span class="cbox">${CHECK_SM}</span><span class="ctxt" style="font-weight:400">Давам изричното си съгласие биометричните ми данни (лицево разпознаване) да бъдат обработени чрез iDenfy единствено за потвърждаване на самоличността ми. <a class="link">Уведомление за обработка на биометрични данни</a></span></button>
             <button class="btn btn-primary btn-block" onclick="show('idenfy_wait')">Започни идентификация</button>
             <div class="secure-note">${LOCK_ICO} Данните се обработват сигурно от лицензиран KYC доставчик</div>
           </div>
@@ -741,6 +746,7 @@
             </div>
 
             <button class="btn btn-primary btn-block" style="margin-top:6px" onclick="show('sign_request')">Премини към подписване →</button>
+            <p class="muted center" style="margin-top:10px"><a class="link">Прегледай СЕФ (Стандартен европейски формуляр)</a> — преддоговорната информация с всички условия, преди да подпишеш.</p>
             <button class="btn btn-ghost btn-block" style="margin-top:10px" onclick="show('cancel_confirm')">Анулирай заявката</button>
           </div>
         </section>
@@ -770,14 +776,15 @@
             <button class="btn btn-primary btn-block" onclick="show('sign_enter')">Поискай код</button>
 
             <label class="label" style="margin-top:20px">Документи за подпис (7)</label>
+            <p class="muted" style="margin:-2px 0 8px">Можеш да прегледаш всеки документ, преди да го подпишеш. Започни със СЕФ — той обобщава всички условия по кредита.</p>
             <div class="doclist">
-              <div class="docrow">${DOC_ICO}<span class="d-name">Искане за потребителски кредит</span></div>
-              <div class="docrow">${DOC_ICO}<span class="d-name">Договор за потребителски кредит</span></div>
-              <div class="docrow">${DOC_ICO}<span class="d-name">Декларация 42</span></div>
-              <div class="docrow">${DOC_ICO}<span class="d-name">СЕФ при ДПК</span></div>
-              <div class="docrow">${DOC_ICO}<span class="d-name">Декларация 66</span></div>
-              <div class="docrow">${DOC_ICO}<span class="d-name">Застрахователен сертификат</span></div>
-              <div class="docrow">${DOC_ICO}<span class="d-name">Заявление за застраховане</span></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">СЕФ — Стандартен европейски формуляр (преддоговорна информация)</span><button class="btn-xs ghost">Преглед</button></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">Искане за потребителски кредит</span><button class="btn-xs ghost">Преглед</button></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">Договор за потребителски кредит</span><button class="btn-xs ghost">Преглед</button></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">Декларация 42</span><button class="btn-xs ghost">Преглед</button></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">Декларация 66</span><button class="btn-xs ghost">Преглед</button></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">Застрахователен сертификат</span><button class="btn-xs ghost">Преглед</button></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">Заявление за застраховане</span><button class="btn-xs ghost">Преглед</button></div>
             </div>
           </div>
         </section>
@@ -796,7 +803,7 @@
             </div>
             <p class="center muted" style="margin-bottom:16px">Не получи код? <a class="link" style="font-size:12px">Поискай нов код</a></p>
             <button class="btn btn-green btn-block" onclick="show('sign_progress')">Потвърди и подпиши</button>
-            <div class="secure-note">${LOCK_ICO} Сесията за подписване изтича след 00:30 мин</div>
+            <div class="secure-note">${LOCK_ICO} Сесията за подписване е валидна 30 минути</div>
           </div>
         </section>
 
@@ -815,7 +822,7 @@
             <p class="center" style="color:var(--pc-red);font-size:13px;font-weight:700;margin:6px 0 4px">Въведеният код е грешен или непълен</p>
             <p class="center muted" style="margin-bottom:16px">Не получи код? <a class="link" style="font-size:12px" onclick="show('sign_enter')">Поискай нов код</a></p>
             <button class="btn btn-green btn-block" onclick="show('sign_progress')">Потвърди и подпиши</button>
-            <div class="secure-note">${LOCK_ICO} Сесията за подписване изтича след 00:28 мин</div>
+            <div class="secure-note">${LOCK_ICO} Оставащо време за подписване: 28 минути</div>
           </div>
         </section>
 
@@ -827,18 +834,18 @@
           <div class="subbar"><button class="back" onclick="show('sign_enter')">${ARROW_L}</button><div class="s-title">Подписване на документи</div></div>
           <div class="body">
             <div class="center" style="margin-bottom:10px"><span class="pill-status ok">${CHECK_SM} Кодът е потвърден</span></div>
-            <p class="lead">Подпиши всеки документ. <span id="signRemaining" data-sign-remaining="signDocList" style="font-weight:800;color:var(--pc-red)">Остават 7 от 7 документа</span></p>
+            <p class="lead">Подпиши всеки документ, след като го прегледаш. <span id="signRemaining" data-sign-remaining="signDocList" style="font-weight:800;color:var(--pc-red)">Остават 7 от 7 документа</span></p>
             <div class="doclist" id="signDocList">
-              <div class="docrow">${DOC_ICO}<span class="d-name">Искане за потребителски кредит</span><span class="d-act"><button class="btn-xs" onclick="signDoc(this)">Подпиши</button></span></div>
-              <div class="docrow">${DOC_ICO}<span class="d-name">Договор за потребителски кредит</span><span class="d-act"><button class="btn-xs" onclick="signDoc(this)">Подпиши</button></span></div>
-              <div class="docrow">${DOC_ICO}<span class="d-name">Декларация 42</span><span class="d-act"><button class="btn-xs" onclick="signDoc(this)">Подпиши</button></span></div>
-              <div class="docrow">${DOC_ICO}<span class="d-name">СЕФ при ДПК</span><span class="d-act"><button class="btn-xs" onclick="signDoc(this)">Подпиши</button></span></div>
-              <div class="docrow">${DOC_ICO}<span class="d-name">Декларация 66</span><span class="d-act"><button class="btn-xs" onclick="signDoc(this)">Подпиши</button></span></div>
-              <div class="docrow">${DOC_ICO}<span class="d-name">Застрахователен сертификат</span><span class="d-act"><button class="btn-xs" onclick="signDoc(this)">Подпиши</button></span></div>
-              <div class="docrow">${DOC_ICO}<span class="d-name">Заявление за застраховане</span><span class="d-act"><button class="btn-xs" onclick="signDoc(this)">Подпиши</button></span></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">СЕФ — Стандартен европейски формуляр</span><button class="btn-xs ghost" style="margin-right:6px">Преглед</button><span class="d-act"><button class="btn-xs" onclick="signDoc(this)">Подпиши</button></span></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">Искане за потребителски кредит</span><button class="btn-xs ghost" style="margin-right:6px">Преглед</button><span class="d-act"><button class="btn-xs" onclick="signDoc(this)">Подпиши</button></span></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">Договор за потребителски кредит</span><button class="btn-xs ghost" style="margin-right:6px">Преглед</button><span class="d-act"><button class="btn-xs" onclick="signDoc(this)">Подпиши</button></span></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">Декларация 42</span><button class="btn-xs ghost" style="margin-right:6px">Преглед</button><span class="d-act"><button class="btn-xs" onclick="signDoc(this)">Подпиши</button></span></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">Декларация 66</span><button class="btn-xs ghost" style="margin-right:6px">Преглед</button><span class="d-act"><button class="btn-xs" onclick="signDoc(this)">Подпиши</button></span></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">Застрахователен сертификат</span><button class="btn-xs ghost" style="margin-right:6px">Преглед</button><span class="d-act"><button class="btn-xs" onclick="signDoc(this)">Подпиши</button></span></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">Заявление за застраховане</span><button class="btn-xs ghost" style="margin-right:6px">Преглед</button><span class="d-act"><button class="btn-xs" onclick="signDoc(this)">Подпиши</button></span></div>
             </div>
             <button class="btn btn-primary btn-block" id="signFinishBtn" data-sign-finish="signDocList" style="margin-top:16px;opacity:.5;pointer-events:none" onclick="show('sign_processing')">Завърши</button>
-            <div class="secure-note">${LOCK_ICO} Сесията за подписване изтича след 00:28 мин</div>
+            <div class="secure-note">${LOCK_ICO} Оставащо време за подписване: 28 минути</div>
           </div>
         </section>
 
@@ -864,7 +871,9 @@
           <div class="center-state">
             <div class="state-ico ok">${CHECK_HUGE}</div>
             <div class="state-h">Успешно подписани документи</div>
-            <div class="state-p">Кредитът е изпратен за изплащане. Сумата ще постъпи по посочената банкова сметка.</div>
+            <div class="state-p">Кредитът е изпратен за изплащане. Сумата обикновено постъпва по посочената сметка до 1 работен ден.</div>
+            <div class="state-p" style="margin-top:6px">Копие от всички подписани документи изпратихме на имейла ти. Те са достъпни и в „Документи“ в профила ти.</div>
+            <div class="card" style="margin-top:14px;text-align:left;max-width:300px"><span style="font-size:12px;color:var(--gray700);line-height:1.5"><b>Право на отказ:</b> можеш да се откажеш от договора без да посочваш причина в 14-дневен срок от сключването му (чл. 29 ЗПК), като ни уведомиш писмено и върнеш получената сума с начислената лихва. Подробности — в договора и СЕФ.</span></div>
             <button class="btn btn-primary btn-block" style="max-width:240px;margin-top:16px" onclick="show('dashboard')">Към таблото</button>
             <a class="link" style="margin-top:14px;font-size:13px" onclick="show('documents')">Виж подписаните документи</a>
           </div>
@@ -1037,6 +1046,7 @@
             <div class="field"><label class="label">Титуляр</label><input class="input" placeholder="MARIA IVANOVA" value="MARIA IVANOVA"></div>
 
             <button class="btn btn-primary btn-block" onclick="show('pay_success')">Плати 68.75 €</button>
+            <a class="link" style="display:block;text-align:center;margin-top:10px;font-size:12px" onclick="show('pay_fail')">демо · виж неуспешно плащане</a>
             <div class="secure-note">${LOCK_ICO} Сигурно плащане през web POS на банката · 3-D Secure · Visa / Mastercard</div>
           </div>
         </section>
@@ -1055,6 +1065,22 @@
           </div>
         </section>
 
+        <!-- ============ PAY FAIL — неуспешно плащане ============ -->
+        <section class="screen" id="pay_fail">
+          <div class="app-header">
+            <a class="brand"><span class="mark">${LOGO}</span><span class="name">PROFI CREDIT<small>Profireal Group</small></span></a>
+          </div>
+          <div class="center-state">
+            <div class="state-ico warn">${XCIRC_ICO}</div>
+            <div class="state-h">Плащането не бе прието</div>
+            <div class="state-p">Картата бе отказана от издателя или потвърждението (3-D Secure) не бе успешно. Не е удържана сума от сметката ти.</div>
+            <div class="state-p" style="margin-top:6px">Опитай отново, провери данните на картата или използвай друга карта.</div>
+            <button class="btn btn-primary btn-block" style="max-width:240px;margin-top:16px" onclick="show('pay')">Опитай отново</button>
+            <a class="link" style="margin-top:14px;font-size:13px" onclick="show('obligations')">Към задълженията</a>
+            <div class="muted" style="margin-top:10px">За контакти: <b>0700 17 011</b></div>
+          </div>
+        </section>
+
         <!-- ============ 4 · ПОРЪЧИТЕЛСТВО — начало ============ -->
         <section class="screen" id="guarantor">
           <div class="app-header">
@@ -1068,6 +1094,7 @@
               <span style="font-size:12.5px;color:#166534;line-height:1.45">Отворено от <b>защитен линк за покана</b>. Линкът вече е свързан с конкретния кредит — трябва само да потвърдим, че си ти.</span>
             </div>
             <p class="lead">Иван Петров те покани да станеш поръчител по негов кредит в ПРОФИ КРЕДИТ. Процесът отнема няколко минути и завършва с електронен подпис.</p>
+            <p class="muted" style="font-size:11.5px;margin:-8px 0 16px">Името и телефонният ти номер ни бяха предоставени от Иван Петров единствено за изпращане на тази покана. Ако откажеш, ще ги изтрием. <a class="link">Политика за поверителност</a></p>
             <div class="steps">
               <div class="step-li"><span class="step-num">1</span><span class="step-tx"><span class="sh">Потвърди самоличност</span><span class="sd">Код по SMS — за да сме сигурни, че си ти.</span></span></div>
               <div class="step-li"><span class="step-num">2</span><span class="step-tx"><span class="sh">Потвърди поръчителството</span><span class="sd">Прегледай кредита и приеми ролята на поръчител.</span></span></div>
@@ -1132,6 +1159,7 @@
             </div>
             <button class="consent" onclick="toggleSel(this)"><span class="cbox">${CHECK_SM}</span><span class="ctxt">Запознат съм и приемам да бъда поръчител по този кредит.</span></button>
             <button class="btn btn-primary btn-block" onclick="show('guar_data')">Приеми и продължи →</button>
+            <button class="btn btn-ghost btn-block" style="margin-top:10px" onclick="show('guar_declined')">Отказвам поръчителството</button>
           </div>
         </section>
 
@@ -1197,7 +1225,11 @@
               <label class="decl-row"><input type="checkbox" class="decl-cb"><span>Съгласие за обработка на данните ми за доходите и справка в Централен кредитен регистър (ЦКР) и проверка на здравноосигурителен статус чрез НАП.</span></label>
               <label class="decl-row"><input type="checkbox" class="decl-cb"><span>Съгласие за проверка на достоверността на данните ми чрез посещения на място, телефонни проверки и допитвания до банки, небанкови финансови институции и работодатели.</span></label>
               <label class="decl-row"><input type="checkbox" class="decl-cb"><span>Съгласие за предоставяне на личните ми данни на цесионер при прехвърляне на вземания към нов кредитор.</span></label>
-              <label class="decl-row"><input type="checkbox" class="decl-cb"><span>Съгласие за изпращане на маркетингови съобщения на посочените адреси за комуникация (телефон, имейл, пощенски адрес).</span></label>
+            </div>
+
+            <div class="section-h">По избор</div>
+            <div class="decl">
+              <label class="decl-row"><input type="checkbox"><span>Желая да получавам маркетингови съобщения на посочените адреси за комуникация (телефон, имейл, пощенски адрес). Съгласието е доброволно, не е условие за поръчителството и може да бъде оттеглено по всяко време от Профил → Известия и съгласия.</span></label>
             </div>
 
             <button class="btn btn-primary btn-block" onclick="show('guar_review')">Изпрати за одобрение →</button>
@@ -1248,6 +1280,21 @@
           </div>
         </section>
 
+        <!-- ============ ПОРЪЧИТЕЛ — отказал поканата ============ -->
+        <section class="screen" id="guar_declined">
+          <div class="app-header">
+            <a class="brand"><span class="mark">${LOGO}</span><span class="name">PROFI CREDIT<small>Profireal Group</small></span></a>
+            <div class="header-tag">Поръчителство</div>
+          </div>
+          <div class="center-state">
+            <div class="state-ico warn">${XCIRC_ICO}</div>
+            <div class="state-h">Отказа поръчителството</div>
+            <div class="state-p">Уведомихме кредитополучателя, че не приемаш поканата. Личните ти данни от поканата ще бъдат изтрити и няма да бъдат обработвани по-нататък.</div>
+            <div class="state-p" style="margin-top:6px">Не е нужно да правиш нищо повече — можеш да затвориш страницата.</div>
+            <div class="muted" style="margin-top:14px">За контакти: <b>0700 17 011</b></div>
+          </div>
+        </section>
+
         <!-- ============ ПОРЪЧИТЕЛ — идентификация ============ -->
         <section class="screen" id="guar_idenfy">
           <div class="app-header">
@@ -1262,6 +1309,7 @@
             </div>
             <h2 class="h2" style="text-transform:none;letter-spacing:0">Самоличност с iDenfy</h2>
             <p class="lead" style="margin-top:8px">Заснеми лична карта и направи кратко селфи. Идентификацията е задължителна за подписване на договора за поръчителство.</p>
+            <button class="consent" style="text-align:left;margin-bottom:12px" onclick="toggleSel(this)"><span class="cbox">${CHECK_SM}</span><span class="ctxt" style="font-weight:400">Давам изричното си съгласие биометричните ми данни (лицево разпознаване) да бъдат обработени чрез iDenfy единствено за потвърждаване на самоличността ми. <a class="link">Уведомление за обработка на биометрични данни</a></span></button>
             <button class="btn btn-primary btn-block" onclick="show('guar_sign')">Започни идентификация</button>
             <div class="secure-note">${LOCK_ICO} Данните се обработват сигурно от лицензиран KYC доставчик</div>
           </div>
@@ -1281,16 +1329,16 @@
               <div class="box filled">4</div><div class="box filled">5</div><div class="box filled">6</div>
             </div>
             <p class="center muted" style="margin-bottom:16px">Не получи код? <a class="link" style="font-size:12px">Поискай нов код</a></p>
-            <label class="label">Документи за подпис. <span data-sign-remaining="guarSignDocList" style="font-weight:800;color:var(--pc-red)">Остават 5 от 5 документа</span></label>
+            <label class="label">Документи за подпис — прегледай всеки преди подпис. <span data-sign-remaining="guarSignDocList" style="font-weight:800;color:var(--pc-red)">Остават 5 от 5 документа</span></label>
             <div class="doclist" id="guarSignDocList">
-              <div class="docrow">${DOC_ICO}<span class="d-name">Договор за поръчителство</span><span class="d-act"><button class="btn-xs" onclick="signDoc(this)">Подпиши</button></span></div>
-              <div class="docrow">${DOC_ICO}<span class="d-name">СЕФ за поръчителя</span><span class="d-act"><button class="btn-xs" onclick="signDoc(this)">Подпиши</button></span></div>
-              <div class="docrow">${DOC_ICO}<span class="d-name">Декларация за свързани лица</span><span class="d-act"><button class="btn-xs" onclick="signDoc(this)">Подпиши</button></span></div>
-              <div class="docrow">${DOC_ICO}<span class="d-name">Съгласие за обработка на лични данни</span><span class="d-act"><button class="btn-xs" onclick="signDoc(this)">Подпиши</button></span></div>
-              <div class="docrow">${DOC_ICO}<span class="d-name">Съгласие за справка в ЦКР</span><span class="d-act"><button class="btn-xs" onclick="signDoc(this)">Подпиши</button></span></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">СЕФ за поръчителя — Стандартен европейски формуляр</span><button class="btn-xs ghost" style="margin-right:6px">Преглед</button><span class="d-act"><button class="btn-xs" onclick="signDoc(this)">Подпиши</button></span></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">Договор за поръчителство</span><button class="btn-xs ghost" style="margin-right:6px">Преглед</button><span class="d-act"><button class="btn-xs" onclick="signDoc(this)">Подпиши</button></span></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">Декларация за свързани лица</span><button class="btn-xs ghost" style="margin-right:6px">Преглед</button><span class="d-act"><button class="btn-xs" onclick="signDoc(this)">Подпиши</button></span></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">Съгласие за обработка на лични данни</span><button class="btn-xs ghost" style="margin-right:6px">Преглед</button><span class="d-act"><button class="btn-xs" onclick="signDoc(this)">Подпиши</button></span></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">Съгласие за справка в ЦКР</span><button class="btn-xs ghost" style="margin-right:6px">Преглед</button><span class="d-act"><button class="btn-xs" onclick="signDoc(this)">Подпиши</button></span></div>
             </div>
             <button class="btn btn-green btn-block" data-sign-finish="guarSignDocList" style="margin-top:14px;opacity:.5;pointer-events:none" onclick="show('guar_success')">Подпиши и завърши</button>
-            <div class="secure-note">${LOCK_ICO} Сесията за подписване изтича след 00:28 мин</div>
+            <div class="secure-note">${LOCK_ICO} Оставащо време за подписване: 28 минути</div>
           </div>
         </section>
 
@@ -1306,6 +1354,31 @@
             <button class="btn btn-primary btn-block" style="max-width:240px;margin-top:16px" onclick="show('dashboard')">Към таблото</button>
             <a class="link" style="margin-top:14px;font-size:13px" onclick="show('documents')">Виж подписаните документи</a>
           </div>
+        </section>
+
+        <!-- ============ КЛИЕНТ — статус на поръчителството ============ -->
+        <section class="screen" id="guar_status">
+          <div class="app-header">
+            <a class="brand"><span class="mark">${LOGO}</span><span class="name">PROFI CREDIT<small>Profireal Group</small></span></a>
+            <div class="header-right"><button class="icon-btn" onclick="show('profile')">${USER_ICO}</button></div>
+          </div>
+          <div class="subbar"><button class="back" onclick="show('dashboard')">${ARROW_L}</button><div class="s-title">Статус на поръчителството</div></div>
+          <div class="body">
+            <div class="center" style="margin-bottom:14px"><span class="pill-status warn">${INFO_ICO} Изчаква действие от поръчителя</span></div>
+            <p class="lead">Поканихме <b>Георги Димитров</b> (+359 ••• ••• 214) за поръчител по кредит № 40022266449. Кредитът ще продължи към изплащане, след като поръчителят завърши своята част.</p>
+            <div class="steps">
+              <div class="step-li"><span class="step-num" style="background:#dcfce7;color:#166534">✓</span><span class="step-tx"><span class="sh">SMS покана изпратена</span><span class="sd">Защитеният линк е валиден 72 часа.</span></span></div>
+              <div class="step-li"><span class="step-num">2</span><span class="step-tx"><span class="sh">Потвърждаване и данни</span><span class="sd">Поръчителят приема ролята и попълва данните си.</span></span></div>
+              <div class="step-li"><span class="step-num">3</span><span class="step-tx"><span class="sh">Оценка и подпис</span><span class="sd">Проверка на кредитоспособността, идентификация и договор за поръчителство.</span></span></div>
+            </div>
+            <div class="info-box">
+              <span class="i-ico">${INFO_ICO}</span>
+              <span class="i-txt">Ако поръчителят откаже, не бъде одобрен или линкът изтече, ще те уведомим с SMS — тогава можеш да посочиш друг поръчител или друг вид обезпечение.</span>
+            </div>
+            <button class="btn btn-ghost btn-block">Изпрати линка отново</button>
+            <button class="btn btn-ghost btn-block" style="margin-top:10px" onclick="show('approved')">Смени поръчителя или обезпечението</button>
+          </div>
+          <div class="contact-foot">За контакти: <b>0700 17 011</b></div>
         </section>
 
         <!-- ============ MY LOANS ============ -->
@@ -1352,7 +1425,7 @@
               <div class="docrow">${DOC_ICO}<span class="d-name">Искане за потребителски кредит</span><button class="btn-xs ghost">Свали</button></div>
               <div class="docrow">${DOC_ICO}<span class="d-name">Договор за потребителски кредит</span><button class="btn-xs ghost">Свали</button></div>
               <div class="docrow">${DOC_ICO}<span class="d-name">Декларация 42</span><button class="btn-xs ghost">Свали</button></div>
-              <div class="docrow">${DOC_ICO}<span class="d-name">СЕФ при ДПК</span><button class="btn-xs ghost">Свали</button></div>
+              <div class="docrow">${DOC_ICO}<span class="d-name">СЕФ — Стандартен европейски формуляр</span><button class="btn-xs ghost">Свали</button></div>
               <div class="docrow">${DOC_ICO}<span class="d-name">Декларация 66</span><button class="btn-xs ghost">Свали</button></div>
               <div class="docrow">${DOC_ICO}<span class="d-name">Застрахователен сертификат</span><button class="btn-xs ghost">Свали</button></div>
               <div class="docrow">${DOC_ICO}<span class="d-name">Заявление за застраховане</span><button class="btn-xs ghost">Свали</button></div>
@@ -1443,7 +1516,7 @@ III. ДЕКЛАРАЦИЯ — съгласие за електронно под�
     document.getElementById('screens').innerHTML.replace(/\$\{(\w+)\}/g, (m, k) => ICONS[k] || m);
 
   // ---- навигация между екрани ----
-  const ORDER = ['login','register','dashboard','new_loan','new_loan_confirm','approved','cancel_confirm','cancel_success','collect','disburse','idenfy','idenfy_fail','idenfy_wait','approved_final','sign_request','sign_enter','sign_error','sign_progress','sign_processing','sign_success','sign_fail','obligations','pay','pay_success','guarantor','guar_associate','guar_confirm','guar_data','guar_review','guar_approved','guar_rejected','guar_idenfy','guar_sign','guar_success','my_loans','documents','profile'];
+  const ORDER = ['login','register','dashboard','new_loan','new_loan_confirm','approved','cancel_confirm','cancel_success','collect','disburse','idenfy','idenfy_fail','idenfy_wait','approved_final','sign_request','sign_enter','sign_error','sign_progress','sign_processing','sign_success','sign_fail','obligations','pay','pay_success','pay_fail','guarantor','guar_associate','guar_confirm','guar_declined','guar_data','guar_review','guar_approved','guar_rejected','guar_idenfy','guar_sign','guar_success','guar_status','my_loans','documents','profile'];
   function show(id){
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     const el = document.getElementById(id);
